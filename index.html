@@ -1105,62 +1105,223 @@
     }
 
     const MISSION_SCHEMATICS = [
-      `<svg viewBox="0 0 680 260" class="w-full h-auto" style="font-family:monospace">
-        <rect width="680" height="260" fill="#fff"/>
-        <text x="340" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">SCHEMA 1: MARCIA-ARRESTO (Q1 → S1 NC → S2 NA → KM1)</text>
-        <line x1="40" y1="50" x2="640" y2="50" stroke="#dc2626" stroke-width="3"/><text x="15" y="54" font-size="12" font-weight="bold" fill="#dc2626">24V</text>
-        <line x1="40" y1="225" x2="640" y2="225" stroke="#2563eb" stroke-width="3"/><text x="18" y="229" font-size="12" font-weight="bold" fill="#2563eb">0V</text>
-        <line x1="120" y1="50" x2="120" y2="95" stroke="#0f172a" stroke-width="2"/><text x="72" y="88" font-size="12" font-weight="bold">Q1 (3P)</text>
-        <line x1="250" y1="50" x2="250" y2="95" stroke="#dc2626" stroke-width="2"/><text x="200" y="88" font-size="12" font-weight="bold" fill="#dc2626">S1 (NC 1-2)</text>
-        <line x1="250" y1="95" x2="250" y2="145" stroke="#0f172a" stroke-width="2"/><text x="200" y="138" font-size="12" font-weight="bold" fill="#16a34a">S2 (NA 3-4)</text>
-        <line x1="250" y1="145" x2="250" y2="180" stroke="#0f172a" stroke-width="2"/>
-        <rect x="225" y="180" width="50" height="26" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="250" y="197" text-anchor="middle" font-size="12" font-weight="bold">KM1</text>
-        <line x1="250" y1="206" x2="250" y2="225" stroke="#2563eb" stroke-width="2"/>
-        <polyline points="250,112 370,112 370,162 250,162" fill="none" stroke="#0f172a" stroke-width="2"/><text x="380" y="142" font-size="11" font-weight="bold">KM1 (13-14)</text>
-        <text x="480" y="120" font-size="12" font-weight="bold" fill="#0f172a">Ordine DIN: 1. Q1  2. S1  3. S2  4. KM1</text>
-        <text x="480" y="145" font-size="11" fill="#475569">Manovra: Chiudi Q1 → Premi S2</text>
+      // SCHEMA 1: MARCIA-ARRESTO DI UN MAT (POTENZA + COMANDO 24V)
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" class="w-full h-auto block select-none" style="font-family:'JetBrains Mono',monospace;">
+        <rect x="4" y="4" width="912" height="452" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+        <rect x="4" y="424" width="912" height="32" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+        <text x="460" y="445" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">TAVOLA 1 — MARCIA-ARRESTO DI UN MOTORE ASINCRONO TRIFASE</text>
+        <text x="165" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">CIRCUITO DI POTENZA (400V)</text>
+        <text x="615" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">CIRCUITO DI COMANDO (24V)</text>
+        <line x1="330" y1="20" x2="330" y2="410" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6,4"/>
+
+        <!-- Potenza -->
+        <text x="35" y="72" font-size="11" font-weight="700" fill="#78350f">L1</text><line x1="60" y1="68" x2="270" y2="68" stroke="#92400e" stroke-width="3"/>
+        <text x="35" y="92" font-size="11" font-weight="700">L2</text><line x1="60" y1="88" x2="270" y2="88" stroke="#0f172a" stroke-width="3"/>
+        <text x="35" y="112" font-size="11" font-weight="700" fill="#475569">L3</text><line x1="60" y1="108" x2="270" y2="108" stroke="#64748b" stroke-width="3"/>
+        <line x1="115" y1="68" x2="115" y2="148" stroke="#92400e" stroke-width="2.2"/>
+        <line x1="165" y1="88" x2="165" y2="148" stroke="#0f172a" stroke-width="2.2"/>
+        <line x1="215" y1="108" x2="215" y2="148" stroke="#64748b" stroke-width="2.2"/>
+        <text x="72" y="174" font-size="12" font-weight="800">Q1</text>
+        <text x="103" y="145" font-size="9">1</text><text x="153" y="145" font-size="9">3</text><text x="203" y="145" font-size="9">5</text>
+        <line x1="115" y1="184" x2="105" y2="150" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="165" y1="184" x2="155" y2="150" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="215" y1="184" x2="205" y2="150" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="98" y1="167" x2="209" y2="167" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <text x="103" y="196" font-size="9">2</text><text x="153" y="196" font-size="9">4</text><text x="203" y="196" font-size="9">6</text>
+
+        <line x1="115" y1="184" x2="115" y2="242" stroke="#92400e" stroke-width="2.2"/>
+        <line x1="165" y1="184" x2="165" y2="242" stroke="#0f172a" stroke-width="2.2"/>
+        <line x1="215" y1="184" x2="215" y2="242" stroke="#64748b" stroke-width="2.2"/>
+        <text x="66" y="268" font-size="12" font-weight="800">KM1</text>
+        <line x1="115" y1="278" x2="105" y2="244" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="165" y1="278" x2="155" y2="244" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="215" y1="278" x2="205" y2="244" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="115" y1="278" x2="115" y2="342" stroke="#0f172a" stroke-width="2"/>
+        <line x1="165" y1="278" x2="165" y2="336" stroke="#0f172a" stroke-width="2"/>
+        <line x1="215" y1="278" x2="215" y2="342" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="165" cy="366" r="28" fill="#f8fafc" stroke="#0f172a" stroke-width="2.4"/>
+        <text x="165" y="364" text-anchor="middle" font-size="15" font-weight="800">M1</text>
+        <text x="165" y="380" text-anchor="middle" font-size="11" font-weight="700">3~</text>
+
+        <!-- Comando 24V -->
+        <text x="360" y="72" font-size="12" font-weight="800" fill="#dc2626">24V</text>
+        <line x1="395" y1="68" x2="865" y2="68" stroke="#dc2626" stroke-width="3"/>
+        <text x="365" y="388" font-size="12" font-weight="800" fill="#2563eb">0V</text>
+        <line x1="395" y1="384" x2="865" y2="384" stroke="#2563eb" stroke-width="3"/>
+        <text x="470" y="54" text-anchor="middle" font-size="11" font-weight="800">1 (COMANDO)</text>
+        <text x="630" y="54" text-anchor="middle" font-size="11" font-weight="800">2 (AUTORIT.)</text>
+        <text x="780" y="54" text-anchor="middle" font-size="11" font-weight="800">3 (MARCIA)</text>
+
+        <!-- Ramo 1: S1 (1-2 NC) -> S2 (3-4 NA) -> KM1 -->
+        <circle cx="470" cy="68" r="3.5" fill="#dc2626"/><line x1="470" y1="68" x2="470" y2="106" stroke="#dc2626" stroke-width="2.4"/>
+        <text x="412" y="128" font-size="12" font-weight="800" fill="#dc2626">S1 (NC)</text><text x="478" y="106" font-size="10" font-weight="700">1</text><text x="478" y="148" font-size="10" font-weight="700">2</text>
+        <line x1="470" y1="106" x2="480" y2="106" stroke="#dc2626" stroke-width="2.4"/><line x1="470" y1="142" x2="479" y2="104" stroke="#dc2626" stroke-width="2.4"/>
+        <line x1="470" y1="142" x2="470" y2="202" stroke="#dc2626" stroke-width="2.4"/>
+        <circle cx="470" cy="174" r="3.5" fill="#dc2626"/><line x1="470" y1="174" x2="630" y2="174" stroke="#dc2626" stroke-width="2.2"/>
+
+        <text x="412" y="222" font-size="12" font-weight="800" fill="#16a34a">S2 (NA)</text><text x="478" y="202" font-size="10" font-weight="700">3</text><text x="478" y="244" font-size="10" font-weight="700">4</text>
+        <line x1="470" y1="238" x2="458" y2="202" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="470" y1="238" x2="470" y2="306" stroke="#0f172a" stroke-width="2.2"/>
+        <circle cx="470" cy="272" r="3.5" fill="#0f172a"/><line x1="470" y1="272" x2="630" y2="272" stroke="#0f172a" stroke-width="2.2"/>
+
+        <rect x="446" y="306" width="48" height="26" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="470" y="324" text-anchor="middle" font-size="12" font-weight="800">KM1</text>
+        <text x="498" y="304" font-size="9" font-weight="700">A1</text><text x="498" y="342" font-size="9" font-weight="700">A2</text>
+        <line x1="470" y1="332" x2="470" y2="384" stroke="#2563eb" stroke-width="2.4"/>
+
+        <!-- Ramo 2: KM1 13-14 -->
+        <line x1="630" y1="174" x2="630" y2="202" stroke="#dc2626" stroke-width="2.2"/>
+        <text x="580" y="222" font-size="12" font-weight="800">KM1</text><text x="638" y="202" font-size="10" font-weight="700">13</text><text x="638" y="244" font-size="10" font-weight="700">14</text>
+        <line x1="630" y1="238" x2="618" y2="202" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="630" y1="238" x2="630" y2="272" stroke="#0f172a" stroke-width="2.2"/>
+
+        <!-- Ramo 3: KM1 23-24 -> H1 -->
+        <circle cx="780" cy="68" r="3.5" fill="#dc2626"/><line x1="780" y1="68" x2="780" y2="202" stroke="#dc2626" stroke-width="2.2"/>
+        <text x="732" y="222" font-size="12" font-weight="800">KM1</text><text x="788" y="202" font-size="10" font-weight="700">23</text><text x="788" y="244" font-size="10" font-weight="700">24</text>
+        <line x1="780" y1="238" x2="768" y2="202" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="780" y1="238" x2="780" y2="306" stroke="#0f172a" stroke-width="2.2"/>
+        <circle cx="780" cy="320" r="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2.2"/>
+        <line x1="770" y1="310" x2="790" y2="330" stroke="#0f172a" stroke-width="1.8"/><line x1="790" y1="310" x2="770" y2="330" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="802" y="325" font-size="11" font-weight="800" fill="#15803d">H1</text>
+        <line x1="780" y1="334" x2="780" y2="384" stroke="#2563eb" stroke-width="2.4"/>
       </svg>`,
-      `<svg viewBox="0 0 680 260" class="w-full h-auto" style="font-family:monospace">
-        <rect width="680" height="260" fill="#fff"/>
-        <text x="340" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b">SCHEMA 2: SICUREZZA TERMICA (S0 → F2 NC → S1 → KM1)</text>
-        <line x1="40" y1="50" x2="640" y2="50" stroke="#dc2626" stroke-width="3"/><text x="15" y="54" font-size="12" font-weight="bold" fill="#dc2626">24V</text>
-        <line x1="40" y1="225" x2="640" y2="225" stroke="#2563eb" stroke-width="3"/><text x="18" y="229" font-size="12" font-weight="bold" fill="#2563eb">0V</text>
-        <line x1="200" y1="50" x2="200" y2="180" stroke="#dc2626" stroke-width="2"/>
-        <text x="120" y="82" font-size="12" font-weight="bold" fill="#dc2626">1. S0 (11-12 NC)</text>
-        <text x="120" y="114" font-size="12" font-weight="bold" fill="#ea580c">2. F2 (95-96 NC)</text>
-        <text x="120" y="146" font-size="12" font-weight="bold" fill="#dc2626">3. S1 (1-2 NC)</text>
-        <rect x="175" y="180" width="50" height="26" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="200" y="197" text-anchor="middle" font-size="12" font-weight="bold">4. KM1</text>
-        <line x1="200" y1="206" x2="200" y2="225" stroke="#2563eb" stroke-width="2"/>
-        <text x="380" y="120" font-size="12" font-weight="bold" fill="#0f172a">Ordine DIN: S0 → F2 → S1 → KM1</text>
-        <text x="380" y="145" font-size="11" fill="#475569">Manovra: F2 RESET → Q1 ON → S2</text>
+
+      // SCHEMA 2: PROTEZIONE TERMICA F2 + FUNGO EMERGENZA S0
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" class="w-full h-auto block select-none" style="font-family:'JetBrains Mono',monospace;">
+        <rect x="4" y="4" width="912" height="452" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+        <rect x="4" y="424" width="912" height="32" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="460" y="445" text-anchor="middle" font-size="13" font-weight="800" fill="#991b1b">TAVOLA 2 — FUNGO D'EMERGENZA (S0) &amp; PROTEZIONE TERMICA (F2)</text>
+        <text x="45" y="72" font-size="12" font-weight="800" fill="#dc2626">24V</text>
+        <line x1="82" y1="68" x2="860" y2="68" stroke="#dc2626" stroke-width="3"/>
+        <text x="50" y="392" font-size="12" font-weight="800" fill="#2563eb">0V</text>
+        <line x1="82" y1="388" x2="860" y2="388" stroke="#2563eb" stroke-width="3"/>
+        <text x="230" y="52" text-anchor="middle" font-size="11" font-weight="800">RAMO 1 (CATENA SICUREZZA &amp; MARCIA)</text>
+        <text x="470" y="52" text-anchor="middle" font-size="11" font-weight="800">RAMO 2 (RIT.)</text>
+        <text x="700" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">RAMO 3 (ALLARME TERMICO)</text>
+
+        <!-- Ramo 1: S0 (11-12 NC) -> F2 (95-96 NC) -> S1 (1-2 NC) -> S2 -> KM1 -->
+        <circle cx="230" cy="68" r="3.5" fill="#dc2626"/><line x1="230" y1="68" x2="230" y2="90" stroke="#dc2626" stroke-width="2.4"/>
+        <text x="150" y="110" font-size="11" font-weight="800" fill="#dc2626">S0 (EMG NC)</text><text x="238" y="92" font-size="9" font-weight="700">11</text><text x="238" y="128" font-size="9" font-weight="700">12</text>
+        <line x1="230" y1="90" x2="240" y2="90" stroke="#dc2626" stroke-width="2.4"/><line x1="230" y1="122" x2="239" y2="88" stroke="#dc2626" stroke-width="2.4"/>
+        <line x1="230" y1="122" x2="230" y2="146" stroke="#dc2626" stroke-width="2.4"/>
+
+        <text x="148" y="166" font-size="11" font-weight="800" fill="#b45309">F2 (TERM NC)</text><text x="238" y="148" font-size="9" font-weight="700">95</text><text x="238" y="184" font-size="9" font-weight="700">96</text>
+        <line x1="230" y1="146" x2="240" y2="146" stroke="#b45309" stroke-width="2.4"/><line x1="230" y1="178" x2="239" y2="144" stroke="#b45309" stroke-width="2.4"/>
+        <line x1="230" y1="178" x2="230" y2="202" stroke="#dc2626" stroke-width="2.4"/>
+
+        <text x="165" y="222" font-size="11" font-weight="800">S1 (NC)</text><text x="238" y="204" font-size="9" font-weight="700">1</text><text x="238" y="240" font-size="9" font-weight="700">2</text>
+        <line x1="230" y1="202" x2="240" y2="202" stroke="#0f172a" stroke-width="2.2"/><line x1="230" y1="234" x2="239" y2="200" stroke="#0f172a" stroke-width="2.2"/>
+        <line x1="230" y1="234" x2="230" y2="268" stroke="#dc2626" stroke-width="2.2"/>
+        <circle cx="230" cy="250" r="3.5" fill="#dc2626"/><line x1="230" y1="250" x2="470" y2="250" stroke="#dc2626" stroke-width="2.2"/>
+
+        <text x="165" y="288" font-size="11" font-weight="800" fill="#16a34a">S2 (NA)</text><text x="238" y="270" font-size="9" font-weight="700">3</text><text x="238" y="306" font-size="9" font-weight="700">4</text>
+        <line x1="230" y1="300" x2="218" y2="268" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="230" y1="300" x2="230" y2="336" stroke="#0f172a" stroke-width="2.2"/>
+        <circle cx="230" cy="318" r="3.5" fill="#0f172a"/><line x1="230" y1="318" x2="470" y2="318" stroke="#0f172a" stroke-width="2.2"/>
+
+        <rect x="206" y="336" width="48" height="26" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="230" y="354" text-anchor="middle" font-size="12" font-weight="800">KM1</text>
+        <line x1="230" y1="362" x2="230" y2="388" stroke="#2563eb" stroke-width="2.4"/>
+
+        <!-- Ramo 2: KM1 13-14 -->
+        <line x1="470" y1="250" x2="470" y2="268" stroke="#dc2626" stroke-width="2.2"/>
+        <text x="415" y="288" font-size="11" font-weight="800">KM1</text><text x="478" y="270" font-size="9" font-weight="700">13</text><text x="478" y="306" font-size="9" font-weight="700">14</text>
+        <line x1="470" y1="300" x2="458" y2="268" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="470" y1="300" x2="470" y2="318" stroke="#0f172a" stroke-width="2.2"/>
+
+        <!-- Ramo 3: F2 (97-98 NA) -> H3 -->
+        <circle cx="700" cy="68" r="3.5" fill="#dc2626"/><line x1="700" y1="68" x2="700" y2="180" stroke="#dc2626" stroke-width="2.2"/>
+        <text x="635" y="200" font-size="11" font-weight="800" fill="#dc2626">F2 (NA)</text><text x="708" y="182" font-size="9" font-weight="700">97</text><text x="708" y="218" font-size="9" font-weight="700">98</text>
+        <line x1="700" y1="212" x2="688" y2="180" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="700" y1="212" x2="700" y2="322" stroke="#0f172a" stroke-width="2.2"/>
+        <circle cx="700" cy="336" r="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2.2"/>
+        <line x1="690" y1="326" x2="710" y2="346" stroke="#dc2626" stroke-width="1.8"/><line x1="710" y1="326" x2="690" y2="346" stroke="#dc2626" stroke-width="1.8"/>
+        <text x="722" y="341" font-size="11" font-weight="800" fill="#dc2626">H3 (SOVRAC.)</text>
+        <line x1="700" y1="350" x2="700" y2="388" stroke="#2563eb" stroke-width="2.4"/>
       </svg>`,
-      `<svg viewBox="0 0 680 260" class="w-full h-auto" style="font-family:monospace">
-        <rect width="680" height="260" fill="#fff"/>
-        <text x="340" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">SCHEMA 3: TELEINVERSIONE (KM1 ↔ INT NC ↔ KM2 + S1)</text>
-        <line x1="40" y1="50" x2="640" y2="50" stroke="#dc2626" stroke-width="3"/>
-        <line x1="40" y1="225" x2="640" y2="225" stroke="#2563eb" stroke-width="3"/>
-        <line x1="160" y1="50" x2="160" y2="180" stroke="#0f172a" stroke-width="2"/><text x="105" y="95" font-size="11" font-weight="bold">S1 (NC)</text><text x="95" y="140" font-size="11" font-weight="bold" fill="#e11d48">INT (21-22 NC)</text>
-        <rect x="135" y="180" width="50" height="26" fill="#dbeafe" stroke="#0284c7" stroke-width="2"/><text x="160" y="197" text-anchor="middle" font-size="12" font-weight="bold">KM1</text>
-        <line x1="160" y1="206" x2="160" y2="225" stroke="#2563eb" stroke-width="2"/>
-        <line x1="330" y1="50" x2="330" y2="180" stroke="#0f172a" stroke-width="2"/><text x="275" y="140" font-size="11" font-weight="bold" fill="#e11d48">INT (21-22 NC)</text>
-        <rect x="305" y="180" width="50" height="26" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="330" y="197" text-anchor="middle" font-size="12" font-weight="bold">KM2</text>
-        <line x1="330" y1="206" x2="330" y2="225" stroke="#2563eb" stroke-width="2"/>
-        <text x="420" y="120" font-size="12" font-weight="bold" fill="#0f172a">Ordine DIN: KM1 → INT → KM2 → S1</text>
-        <text x="420" y="145" font-size="11" fill="#475569">Manovra: S2 (Avanti) → S1 (Stop) → S3 (Indietro)</text>
+
+      // SCHEMA 3: TELEINVERSIONE DI MARCIA CON INTERBLOCCO ELETTRICO
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" class="w-full h-auto block select-none" style="font-family:'JetBrains Mono',monospace;">
+        <rect x="4" y="4" width="912" height="452" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+        <rect x="4" y="424" width="912" height="32" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+        <text x="460" y="445" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">TAVOLA 3 — TELEINVERSIONE DI MARCIA CON INTERBLOCCO ELETTRICO (NC 21-22)</text>
+        <text x="45" y="72" font-size="12" font-weight="800" fill="#dc2626">24V</text>
+        <line x1="82" y1="68" x2="860" y2="68" stroke="#dc2626" stroke-width="3"/>
+        <text x="50" y="392" font-size="12" font-weight="800" fill="#2563eb">0V</text>
+        <line x1="82" y1="388" x2="860" y2="388" stroke="#2563eb" stroke-width="3"/>
+        <text x="270" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="#0284c7">RAMO 1 (AVANTI KM1)</text>
+        <text x="640" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="#d97706">RAMO 2 (INDIETRO KM2)</text>
+
+        <!-- S1 Arresto comune in testa -->
+        <circle cx="270" cy="68" r="3.5" fill="#dc2626"/><line x1="270" y1="68" x2="270" y2="94" stroke="#dc2626" stroke-width="2.4"/>
+        <text x="200" y="114" font-size="11" font-weight="800" fill="#dc2626">S1 (STOP NC)</text><text x="278" y="96" font-size="9" font-weight="700">1</text><text x="278" y="132" font-size="9" font-weight="700">2</text>
+        <line x1="270" y1="94" x2="280" y2="94" stroke="#dc2626" stroke-width="2.4"/><line x1="270" y1="126" x2="279" y2="92" stroke="#dc2626" stroke-width="2.4"/>
+        <line x1="270" y1="126" x2="270" y2="170" stroke="#dc2626" stroke-width="2.4"/>
+        <circle cx="270" cy="148" r="3.5" fill="#dc2626"/><line x1="270" y1="148" x2="640" y2="148" stroke="#dc2626" stroke-width="2.2"/>
+
+        <!-- Ramo 1: S2 -> KM2 (21-22 NC) -> KM1 -->
+        <text x="205" y="190" font-size="11" font-weight="800" fill="#16a34a">S2 (NA)</text><text x="278" y="172" font-size="9" font-weight="700">3</text><text x="278" y="208" font-size="9" font-weight="700">4</text>
+        <line x1="270" y1="202" x2="258" y2="170" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="270" y1="202" x2="270" y2="236" stroke="#0f172a" stroke-width="2.2"/>
+
+        <text x="165" y="256" font-size="11" font-weight="800" fill="#e11d48">INT KM2 (NC)</text><text x="278" y="238" font-size="9" font-weight="700">21</text><text x="278" y="274" font-size="9" font-weight="700">22</text>
+        <line x1="270" y1="236" x2="280" y2="236" stroke="#e11d48" stroke-width="2.4"/><line x1="270" y1="268" x2="279" y2="234" stroke="#e11d48" stroke-width="2.4"/>
+        <line x1="270" y1="268" x2="270" y2="316" stroke="#0f172a" stroke-width="2.2"/>
+        <rect x="246" y="316" width="48" height="26" fill="#dbeafe" stroke="#0284c7" stroke-width="2.2"/>
+        <text x="270" y="334" text-anchor="middle" font-size="12" font-weight="800">KM1</text>
+        <line x1="270" y1="342" x2="270" y2="388" stroke="#2563eb" stroke-width="2.4"/>
+
+        <!-- Ramo 2: S3 -> KM1 (21-22 NC) -> KM2 -->
+        <line x1="640" y1="148" x2="640" y2="170" stroke="#dc2626" stroke-width="2.2"/>
+        <text x="575" y="190" font-size="11" font-weight="800" fill="#d97706">S3 (NA)</text><text x="648" y="172" font-size="9" font-weight="700">3</text><text x="648" y="208" font-size="9" font-weight="700">4</text>
+        <line x1="640" y1="202" x2="628" y2="170" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="640" y1="202" x2="640" y2="236" stroke="#0f172a" stroke-width="2.2"/>
+
+        <text x="535" y="256" font-size="11" font-weight="800" fill="#e11d48">INT KM1 (NC)</text><text x="648" y="238" font-size="9" font-weight="700">21</text><text x="648" y="274" font-size="9" font-weight="700">22</text>
+        <line x1="640" y1="236" x2="650" y2="236" stroke="#e11d48" stroke-width="2.4"/><line x1="640" y1="268" x2="649" y2="234" stroke="#e11d48" stroke-width="2.4"/>
+        <line x1="640" y1="268" x2="640" y2="316" stroke="#0f172a" stroke-width="2.2"/>
+        <rect x="616" y="316" width="48" height="26" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+        <text x="640" y="334" text-anchor="middle" font-size="12" font-weight="800">KM2</text>
+        <line x1="640" y1="342" x2="640" y2="388" stroke="#2563eb" stroke-width="2.4"/>
       </svg>`,
-      `<svg viewBox="0 0 680 260" class="w-full h-auto" style="font-family:monospace">
-        <rect width="680" height="260" fill="#fff"/>
-        <text x="340" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">SCHEMA 4: AVVIAMENTO TEMPORIZZATO (S2 → T1 → KM1 → KM2)</text>
-        <line x1="40" y1="50" x2="640" y2="50" stroke="#dc2626" stroke-width="3"/>
-        <line x1="40" y1="225" x2="640" y2="225" stroke="#2563eb" stroke-width="3"/>
-        <line x1="150" y1="50" x2="150" y2="180" stroke="#0f172a" stroke-width="2"/><text x="95" y="110" font-size="11" font-weight="bold" fill="#16a34a">S2 (NA)</text>
-        <rect x="125" y="180" width="50" height="26" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="150" y="197" text-anchor="middle" font-size="12" font-weight="bold">T1 / KM1</text>
-        <line x1="150" y1="206" x2="150" y2="225" stroke="#2563eb" stroke-width="2"/>
-        <line x1="310" y1="50" x2="310" y2="180" stroke="#0f172a" stroke-width="2"/><text x="255" y="120" font-size="11" font-weight="bold" fill="#2563eb">T1 (5s NA)</text>
-        <rect x="285" y="180" width="50" height="26" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="310" y="197" text-anchor="middle" font-size="12" font-weight="bold">KM2</text>
-        <line x1="310" y1="206" x2="310" y2="225" stroke="#2563eb" stroke-width="2"/>
-        <text x="405" y="120" font-size="12" font-weight="bold" fill="#0f172a">Ordine DIN: S2 → T1 → KM1 → KM2</text>
-        <text x="405" y="145" font-size="11" fill="#475569">Manovra: Imposta T1=5s → Q1 ON → S2</text>
+
+      // SCHEMA 4: AVVIAMENTO RITARDATO CON TIMER T1 (5s)
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" class="w-full h-auto block select-none" style="font-family:'JetBrains Mono',monospace;">
+        <rect x="4" y="4" width="912" height="452" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+        <rect x="4" y="424" width="912" height="32" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+        <text x="460" y="445" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">TAVOLA 4 — AVVIAMENTO TEMPORIZZATO A DUE STADI CON TIMER T1 (5s)</text>
+        <text x="45" y="72" font-size="12" font-weight="800" fill="#dc2626">24V</text>
+        <line x1="82" y1="68" x2="860" y2="68" stroke="#dc2626" stroke-width="3"/>
+        <text x="50" y="392" font-size="12" font-weight="800" fill="#2563eb">0V</text>
+        <line x1="82" y1="388" x2="860" y2="388" stroke="#2563eb" stroke-width="3"/>
+        <text x="230" y="52" text-anchor="middle" font-size="11" font-weight="800">RAMO 1 (START &amp; TIMER T1)</text>
+        <text x="450" y="52" text-anchor="middle" font-size="11" font-weight="800">RAMO 2 (STADIO 1)</text>
+        <text x="690" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="#d97706">RAMO 3 (STADIO 2 RIT.)</text>
+
+        <!-- Ramo 1: S2 -> T1 -->
+        <circle cx="230" cy="68" r="3.5" fill="#dc2626"/><line x1="230" y1="68" x2="230" y2="140" stroke="#dc2626" stroke-width="2.4"/>
+        <text x="165" y="160" font-size="11" font-weight="800" fill="#16a34a">S2 (NA)</text><text x="238" y="142" font-size="9" font-weight="700">3</text><text x="238" y="178" font-size="9" font-weight="700">4</text>
+        <line x1="230" y1="172" x2="218" y2="140" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="230" y1="172" x2="230" y2="316" stroke="#0f172a" stroke-width="2.2"/>
+        <circle cx="230" cy="220" r="3.5" fill="#0f172a"/><line x1="230" y1="220" x2="450" y2="220" stroke="#0f172a" stroke-width="2.2"/>
+        <rect x="200" y="316" width="60" height="26" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+        <text x="230" y="334" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">T1 (5s)</text>
+        <line x1="230" y1="342" x2="230" y2="388" stroke="#2563eb" stroke-width="2.4"/>
+
+        <!-- Ramo 2: KM1 -->
+        <line x1="450" y1="220" x2="450" y2="316" stroke="#0f172a" stroke-width="2.2"/>
+        <rect x="426" y="316" width="48" height="26" fill="#dbeafe" stroke="#0284c7" stroke-width="2.2"/>
+        <text x="450" y="334" text-anchor="middle" font-size="12" font-weight="800">KM1</text>
+        <line x1="450" y1="342" x2="450" y2="388" stroke="#2563eb" stroke-width="2.4"/>
+
+        <!-- Ramo 3: T1 (15-18 NA ritardato) -> KM2 -->
+        <circle cx="690" cy="68" r="3.5" fill="#dc2626"/><line x1="690" y1="68" x2="690" y2="180" stroke="#dc2626" stroke-width="2.2"/>
+        <text x="615" y="200" font-size="11" font-weight="800" fill="#2563eb">T1 (NA RIT.)</text><text x="698" y="182" font-size="9" font-weight="700">15</text><text x="698" y="218" font-size="9" font-weight="700">18</text>
+        <line x1="690" y1="212" x2="678" y2="180" stroke="#0f172a" stroke-width="2.4"/>
+        <line x1="690" y1="212" x2="690" y2="316" stroke="#0f172a" stroke-width="2.2"/>
+        <rect x="666" y="316" width="48" height="26" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+        <text x="690" y="334" text-anchor="middle" font-size="12" font-weight="800">KM2</text>
+        <line x1="690" y1="342" x2="690" y2="388" stroke="#2563eb" stroke-width="2.4"/>
       </svg>`
     ];
 
