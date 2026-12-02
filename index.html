@@ -21,15 +21,15 @@
     .font-tech { font-family: 'Orbitron', 'JetBrains Mono', monospace; }
     #crosshair {
       position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: 14px; height: 14px; pointer-events: none; z-index: 20;
+      width: 16px; height: 16px; pointer-events: none; z-index: 20;
     }
     #crosshair::before, #crosshair::after {
       content: ''; position: absolute; background: rgba(0, 229, 255, 0.9);
       box-shadow: 0 0 6px rgba(0, 229, 255, 0.8);
     }
-    #crosshair::before { left: 6px; top: 0; width: 2px; height: 14px; }
-    #crosshair::after { top: 6px; left: 0; width: 14px; height: 2px; }
-    #crosshair.active::before, #crosshair.active::after { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    #crosshair::before { left: 7px; top: 0; width: 2px; height: 16px; }
+    #crosshair::after { top: 7px; left: 0; width: 16px; height: 2px; }
+    #crosshair.active::before, #crosshair.active::after { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
   </style>
 </head>
 <body>
@@ -150,6 +150,7 @@
   <script type="module">
     import * as THREE from 'three';
     import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     const $ = (id) => document.getElementById(id);
 
@@ -158,7 +159,7 @@
        ========================================================= */
     const COMPONENTS = {
       Q1: {
-        name: 'Q1 — Sezionatore Generale', short: 'Q1', color: 0xeab308, accent: 0xdc2626, shape: 'rotary',
+        name: 'Q1 — Sezionatore Generale', short: 'Q1', color: 0xfacc15, accent: 0xdc2626, shape: 'rotary',
         desc: 'Interruttore sezionatore tripolare di potenza. Isola elettricamente l\'intero quadro dalla rete 400V prima di qualsiasi manovra.',
         iec: 'Potenza: morsetti 1-2, 3-4, 5-6. Va chiuso per primo per dare tensione.'
       },
@@ -178,32 +179,32 @@
         iec: 'Morsetti IEC: 3-4 (NA).'
       },
       KM1: {
-        name: 'KM1 — Teleruttore Avanti', short: 'KM1', color: 0x334155, accent: 0x38bdf8, shape: 'contactor',
+        name: 'KM1 — Teleruttore Avanti', short: 'KM1', color: 0xdbeafe, accent: 0x0284c7, shape: 'contactor',
         desc: 'Contattore elettromagnetico principale: quando la bobina A1-A2 è alimentata chiude i contatti di potenza e l\'autoritenuta 13-14.',
         iec: 'Bobina: A1-A2 | Autoritenuta NA: 13-14.'
       },
       KM2: {
-        name: 'KM2 — Teleruttore Indietro / Rit.', short: 'KM2', color: 0x334155, accent: 0xf59e0b, shape: 'contactor',
+        name: 'KM2 — Teleruttore Indietro / Rit.', short: 'KM2', color: 0xfef3c7, accent: 0xd97706, shape: 'contactor',
         desc: 'Secondo contattore di potenza usato per invertire due fasi (teleinversione) oppure per il secondo stadio in avviamento ritardato.',
         iec: 'Bobina: A1-A2 | Richiede interblocco se usato in teleinversione.'
       },
       INT: {
-        name: 'INT — Blocco Interblocco (NC)', short: 'INT NC', color: 0x475569, accent: 0xf43f5e, shape: 'aux',
+        name: 'INT — Blocco Interblocco (NC)', short: 'INT NC', color: 0xe2e8f0, accent: 0xe11d48, shape: 'aux',
         desc: 'Contatto ausiliario NC di interblocco elettrico: impedisce a KM1 e KM2 di chiudersi contemporaneamente evitando un cortocircuito tra fasi.',
         iec: 'Morsetti IEC: 21-22 (NC).'
       },
       F2: {
-        name: 'F2 — Relè Termico (95-96 NC)', short: 'F2 NC', color: 0x7c2d12, accent: 0xf97316, shape: 'thermal',
+        name: 'F2 — Relè Termico (95-96 NC)', short: 'F2 NC', color: 0x334155, accent: 0xf97316, shape: 'thermal',
         desc: 'Protezione contro il sovraccarico prolungato del motore. Se scatta apre il contatto 95-96 fermando KM1 e richiede il riarmo manuale.',
         iec: 'Contatto NC protezione: 95-96 | Allarme NA: 97-98.'
       },
       T1: {
-        name: 'T1 — Temporizzatore (Timer)', short: 'T1', color: 0x1e3a8a, accent: 0xfbbf24, shape: 'timer',
+        name: 'T1 — Temporizzatore (Timer)', short: 'T1', color: 0xe2e8f0, accent: 0x2563eb, shape: 'timer',
         desc: 'Relè temporizzato con manopola di regolazione: ritarda l\'attivazione di KM2 dopo l\'avvio di KM1.',
         iec: 'Contatto temporizzato NA: 15-18 o 67-68.'
       },
       DECOY_NA: {
-        name: 'Contatto Ausiliario (NA 13-14)', short: 'AUX NA', color: 0x475569, accent: 0x10b981, shape: 'aux',
+        name: 'Contatto Ausiliario (NA 13-14)', short: 'AUX NA', color: 0xe2e8f0, accent: 0x10b981, shape: 'aux',
         desc: 'Semplice contatto ausiliario Normalmente Aperto (esca sullo scaffale): non va usato al posto di un contatto NC di sicurezza o interblocco!',
         iec: 'Morsetti IEC: 13-14 (NA).'
       }
@@ -251,13 +252,13 @@
       playing: false,
       operator: 'TECNICO-01',
       missionIdx: 0,
-      phase: 'din', // 'din' | 'ops'
+      phase: 'din',
       held: null,
       slots: [null, null, null, null],
       opsDone: [],
       q1On: false,
       t1Sec: 0,
-      conveyorDir: 0, // 0=stop, 1=fwd, -1=rev
+      conveyorDir: 0,
       elapsed: 0,
       errors: 0,
       inspections: 0
@@ -285,132 +286,277 @@
     const sfxErr = () => { tone(180, 0.16, 'sawtooth', 0.09); tone(135, 0.22, 'sawtooth', 0.09, 0.12); };
 
     /* =========================================================
-       3. THREE.JS SCENE SETUP
+       3. THREE.JS REALISTIC SCENE, PBR & SHADOWS
        ========================================================= */
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b121c);
-    scene.fog = new THREE.Fog(0x0b121c, 14, 34);
+    scene.background = new THREE.Color(0x0d131c);
+    scene.fog = new THREE.Fog(0x0d131c, 16, 36);
 
-    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 60);
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 60);
     camera.position.set(0, 1.65, 5.2);
     scene.add(camera);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
     $('canvasHost').appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.55;
 
     const controls = new PointerLockControls(camera, renderer.domElement);
 
-    // Lighting
-    scene.add(new THREE.AmbientLight(0xcbd5e1, 0.75));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
-    keyLight.position.set(4, 10, 6);
-    scene.add(keyLight);
-    const shelfLight = new THREE.PointLight(0xfbbf24, 1.4, 12);
-    shelfLight.position.set(-5.5, 3.6, -1);
-    scene.add(shelfLight);
-    const cabLight = new THREE.PointLight(0x38bdf8, 1.4, 12);
-    cabLight.position.set(0, 3.6, -3.2);
-    scene.add(cabLight);
+    // Procedural Textures
+    function makeConcreteTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#2b3340';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 6000; i++) {
+        const v = 35 + Math.floor(Math.random() * 25);
+        ctx.fillStyle = `rgb(${v},${v + 4},${v + 10})`;
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+      }
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.6)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(0, 0, 512, 512);
+      ctx.beginPath(); ctx.moveTo(256, 0); ctx.lineTo(256, 512); ctx.moveTo(0, 256); ctx.lineTo(512, 256); ctx.stroke();
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(8, 8);
+      return tex;
+    }
 
-    // Helper: Canvas Label Texture
-    function makeLabelTex(text, bg = '#0f172a', fg = '#f8fafc') {
+    function makeHazardTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(0, 0, 256, 64);
+      ctx.fillStyle = '#0f172a';
+      for (let x = -64; x < 320; x += 48) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0); ctx.lineTo(x + 24, 0); ctx.lineTo(x - 16, 64); ctx.lineTo(x - 40, 64);
+        ctx.closePath(); ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 1);
+      return tex;
+    }
+
+    function makeLabelTex(text, bg = '#0f172a', fg = '#f8fafc', border = '#38bdf8') {
       const c = document.createElement('canvas');
       c.width = 256; c.height = 96;
       const ctx = c.getContext('2d');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, 256, 96);
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, 250, 90);
-      ctx.fillStyle = fg; ctx.font = 'bold 34px monospace';
+      ctx.strokeStyle = border; ctx.lineWidth = 6; ctx.strokeRect(3, 3, 250, 90);
+      ctx.fillStyle = fg; ctx.font = 'bold 32px monospace';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(text, 128, 48);
       return new THREE.CanvasTexture(c);
     }
 
-    // Floor & Walls
+    function makeSignTex(title, sub, bg = '#facc15', fg = '#0f172a') {
+      const c = document.createElement('canvas');
+      c.width = 320; c.height = 180;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 320, 180);
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, 304, 164);
+      ctx.fillStyle = fg; ctx.font = 'bold 32px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(title, 160, 72);
+      ctx.font = 'bold 20px monospace';
+      ctx.fillText(sub, 160, 122);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Lighting (Shop High-Bays + Shadows)
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.55));
+    const mainLight = new THREE.DirectionalLight(0xfffbeb, 1.5);
+    mainLight.position.set(3, 9, 4);
+    mainLight.castShadow = true;
+    mainLight.shadow.mapSize.set(2048, 2048);
+    mainLight.shadow.camera.near = 1; mainLight.shadow.camera.far = 26;
+    mainLight.shadow.camera.left = -12; mainLight.shadow.camera.right = 12;
+    mainLight.shadow.camera.top = 10; mainLight.shadow.camera.bottom = -10;
+    mainLight.shadow.bias = -0.0005;
+    scene.add(mainLight);
+
+    const shelfSpot = new THREE.PointLight(0xfef08a, 1.8, 11);
+    shelfSpot.position.set(-5.2, 4.2, -1.2);
+    scene.add(shelfSpot);
+
+    const cabSpot = new THREE.PointLight(0xe0f2fe, 2.0, 11);
+    cabSpot.position.set(0, 4.2, -3.5);
+    scene.add(cabSpot);
+
+    // Warehouse Architecture
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(24, 20),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 })
+      new THREE.MeshStandardMaterial({ map: makeConcreteTexture(), roughness: 0.72, metalness: 0.08 })
     );
     floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
     scene.add(floor);
 
-    const grid = new THREE.GridHelper(24, 24, 0x334155, 0x1e293b);
-    grid.position.y = 0.01;
-    scene.add(grid);
+    // Hazard perimeter strips on floor
+    const hazardMat = new THREE.MeshStandardMaterial({ map: makeHazardTexture(), roughness: 0.5 });
+    const cabHazard = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.22), hazardMat);
+    cabHazard.rotation.x = -Math.PI / 2; cabHazard.position.set(0, 0.015, -4.4); cabHazard.receiveShadow = true;
+    scene.add(cabHazard);
 
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(24, 6, 0.3), wallMat);
-    backWall.position.set(0, 3, -8.5);
-    scene.add(backWall);
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 6, 20), wallMat);
-    leftWall.position.set(-11, 3, 0);
-    scene.add(leftWall);
-    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 6, 20), wallMat);
-    rightWall.position.set(11, 3, 0);
-    scene.add(rightWall);
+    const machHazard = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 6.4), hazardMat);
+    machHazard.rotation.x = -Math.PI / 2; machHazard.position.set(3.5, 0.015, -2.0); machHazard.receiveShadow = true;
+    scene.add(machHazard);
+
+    // Walls with industrial dado
+    const upperWallMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+    const lowerWallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+    function buildWall(w, h, x, z, rotY = 0) {
+      const g = new THREE.Group();
+      const top = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.65, 0.3), upperWallMat);
+      top.position.y = h * 0.35 + (h * 0.65) / 2; top.receiveShadow = true;
+      const bot = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.35, 0.34), lowerWallMat);
+      bot.position.y = (h * 0.35) / 2; bot.receiveShadow = true;
+      g.add(top, bot);
+      g.position.set(x, 0, z); g.rotation.y = rotY;
+      scene.add(g);
+    }
+    buildWall(24, 6, 0, -8.5, 0);
+    buildWall(20, 6, -11, 0, Math.PI / 2);
+    buildWall(20, 6, 11, 0, -Math.PI / 2);
+
+    // Ceiling & Overhead LED Shop Fixtures
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(24, 20), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 }));
+    ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 6.0; scene.add(ceiling);
+
+    const beamMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 });
+    [-5, 0, 5].forEach(z => {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(22, 0.25, 0.3), beamMat);
+      beam.position.set(0, 5.85, z); scene.add(beam);
+    });
+    [[-5.2, -1.5], [0, -4.5], [5.5, -2.0]].forEach(([x, z]) => {
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.1, 0.45), beamMat);
+      hood.position.set(x, 5.5, z);
+      const tube = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.05, 0.32), new THREE.MeshBasicMaterial({ color: 0xf0f9ff }));
+      tube.position.set(x, 5.43, z);
+      scene.add(hood, tube);
+    });
+
+    // Safety Wall Signs
+    const signHV = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.5, 0.85),
+      new THREE.MeshBasicMaterial({ map: makeSignTex('⚡ 400V AC', 'PERICOLO FOLGORAZIONE') })
+    );
+    signHV.position.set(-4.2, 3.3, -8.32); scene.add(signHV);
+    const signDPI = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.5, 0.85),
+      new THREE.MeshBasicMaterial({ map: makeSignTex('REPARTO 4.0', 'CONTROLLO QUADRI', '#0284c7', '#ffffff') })
+    );
+    signDPI.position.set(4.2, 3.3, -8.32); scene.add(signDPI);
 
     const interactables = [];
 
-    // Procedural 3D Component Builder
+    // Detailed Procedural 3D Component Builder
     function buildComponentMesh(key, scale = 1) {
       const cfg = COMPONENTS[key];
       const g = new THREE.Group();
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(0.34, 0.38, 0.24),
-        new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.5 })
-      );
+      const bodyMat = new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.38, metalness: 0.12 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.2 });
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.25 });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.22), bodyMat);
+      body.castShadow = true; body.receiveShadow = true;
       g.add(body);
 
+      // Top & bottom screw terminals
+      [-0.1, 0, 0.1].forEach(tx => {
+        const sTop = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.03, 10), metalMat);
+        sTop.rotation.x = Math.PI / 2; sTop.position.set(tx, 0.17, 0.11); g.add(sTop);
+        const sBot = sTop.clone(); sBot.position.y = -0.17; g.add(sBot);
+      });
+
       if (cfg.shape === 'mushroom') {
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.08, 16), new THREE.MeshStandardMaterial({ color: cfg.accent }));
-        cap.rotation.x = Math.PI / 2; cap.position.z = 0.16; g.add(cap);
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 18), darkMat);
+        collar.rotation.x = Math.PI / 2; collar.position.set(0, 0.03, 0.12); g.add(collar);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.06, 14), metalMat);
+        stem.rotation.x = Math.PI / 2; stem.position.set(0, 0.03, 0.15); g.add(stem);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.25 }));
+        cap.rotation.x = Math.PI / 2; cap.position.set(0, 0.03, 0.15); cap.castShadow = true; g.add(cap);
       } else if (cfg.shape === 'button') {
-        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.07, 16), new THREE.MeshStandardMaterial({ color: cfg.accent }));
-        btn.rotation.x = Math.PI / 2; btn.position.z = 0.14; g.add(btn);
+        const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.04, 18), metalMat);
+        bezel.rotation.x = Math.PI / 2; bezel.position.set(0, 0.03, 0.12); g.add(bezel);
+        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.05, 18), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.3 }));
+        btn.rotation.x = Math.PI / 2; btn.position.set(0, 0.03, 0.14); g.add(btn);
       } else if (cfg.shape === 'rotary') {
-        const lever = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.08), new THREE.MeshStandardMaterial({ color: cfg.accent }));
-        lever.position.z = 0.15; g.add(lever);
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 20), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }));
+        ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.03, 0.12); g.add(ring);
+        const lever = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.2, 0.07), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.3 }));
+        lever.position.set(0, 0.03, 0.16); g.add(lever);
+      } else if (cfg.shape === 'contactor') {
+        const flag = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.05), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.35 }));
+        flag.position.set(0, 0.04, 0.12); g.add(flag);
+        const win = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.02), darkMat);
+        win.position.set(0, 0.04, 0.145); g.add(win);
+      } else if (cfg.shape === 'thermal') {
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 16), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.4 }));
+        dial.rotation.x = Math.PI / 2; dial.position.set(-0.07, 0.04, 0.12); g.add(dial);
+        const rst = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.05), new THREE.MeshStandardMaterial({ color: 0x3b82f6 }));
+        rst.position.set(0.08, 0.04, 0.125); g.add(rst);
+      } else if (cfg.shape === 'timer') {
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 20), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+        dial.rotation.x = Math.PI / 2; dial.position.set(0, 0.04, 0.12); g.add(dial);
+        const ptr = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.08, 0.02), new THREE.MeshStandardMaterial({ color: cfg.accent }));
+        ptr.position.set(0, 0.06, 0.145); g.add(ptr);
       } else {
         const bar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.05), new THREE.MeshStandardMaterial({ color: cfg.accent }));
-        bar.position.set(0, 0.08, 0.13); g.add(bar);
+        bar.position.set(0, 0.04, 0.12); g.add(bar);
       }
 
       const lbl = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.32, 0.12),
-        new THREE.MeshBasicMaterial({ map: makeLabelTex(cfg.short) })
+        new THREE.PlaneGeometry(0.32, 0.11),
+        new THREE.MeshBasicMaterial({ map: makeLabelTex(cfg.short, '#0f172a', '#f8fafc', '#475569') })
       );
-      lbl.position.set(0, -0.1, 0.125);
+      lbl.position.set(0, -0.09, 0.114);
       g.add(lbl);
       g.scale.setScalar(scale);
       return g;
     }
 
     /* =========================================================
-       ZONE A: SHELF / WAREHOUSE (LEFT)
+       ZONE A: INDUSTRIAL STEEL RACK / SHELF (LEFT)
        ========================================================= */
     const shelfGroup = new THREE.Group();
     shelfGroup.position.set(-6.5, 0, -1.5);
     shelfGroup.rotation.y = Math.PI / 3;
     scene.add(shelfGroup);
 
-    const rackMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.4, roughness: 0.5 });
-    const plank1 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.08, 0.9), rackMat);
-    plank1.position.y = 1.0; shelfGroup.add(plank1);
-    const plank2 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.08, 0.9), rackMat);
-    plank2.position.y = 1.85; shelfGroup.add(plank2);
-    [-2.3, 2.3].forEach(x => {
-      [-0.4, 0.4].forEach(z => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.5, 0.08), rackMat);
-        leg.position.set(x, 1.25, z); shelfGroup.add(leg);
+    const rackMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
+    const shelfWoodMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.3, roughness: 0.6 });
+    [0.98, 1.83].forEach(y => {
+      const plank = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.07, 0.92), shelfWoodMat);
+      plank.position.y = y; plank.castShadow = true; plank.receiveShadow = true;
+      shelfGroup.add(plank);
+    });
+    [-2.35, 2.35].forEach(x => {
+      [-0.42, 0.42].forEach(z => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.6, 0.07), rackMat);
+        leg.position.set(x, 1.3, z); leg.castShadow = true;
+        shelfGroup.add(leg);
       });
     });
 
     const shelfSign = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.6, 0.6),
-      new THREE.MeshBasicMaterial({ map: makeLabelTex('SCAFFALE RICAMBI', '#1e293b', '#fbbf24') })
+      new THREE.PlaneGeometry(2.8, 0.55),
+      new THREE.MeshBasicMaterial({ map: makeLabelTex('SCAFFALE RICAMBI', '#0f172a', '#fbbf24', '#fbbf24') })
     );
-    shelfSign.position.set(0, 2.55, 0.1);
+    shelfSign.position.set(0, 2.68, 0.1);
     shelfGroup.add(shelfSign);
 
     const shelfKeys = ['Q1', 'S0', 'S1', 'S2', 'KM1', 'KM2', 'INT', 'F2', 'T1', 'DECOY_NA'];
@@ -418,116 +564,183 @@
       const row = i < 5 ? 0 : 1;
       const col = i % 5;
       const comp = buildComponentMesh(key, 1.0);
-      comp.position.set(-1.8 + col * 0.9, row === 0 ? 1.23 : 2.08, 0);
-      comp.userData = { kind: 'shelf', compKey: key, label: `${COMPONENTS[key].name}` };
+      comp.position.set(-1.8 + col * 0.9, row === 0 ? 1.24 : 2.09, 0.05);
+      comp.userData = { kind: 'shelf', compKey: key, label: COMPONENTS[key].name };
       shelfGroup.add(comp);
       interactables.push(comp);
     });
 
     /* =========================================================
-       ZONE B: OPEN ELECTRICAL CABINET & DIN RAIL (CENTER)
+       ZONE B: REALISTIC OPEN ELECTRICAL CABINET (CENTER)
        ========================================================= */
     const cabGroup = new THREE.Group();
     cabGroup.position.set(0, 0, -5.8);
     scene.add(cabGroup);
 
-    const cabBody = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.0, 0.6), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.3 }));
-    cabBody.position.y = 1.5; cabGroup.add(cabBody);
+    const cabSteelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.55, roughness: 0.42 });
+    const cabPlinth = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.25, 0.72), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.4 }));
+    cabPlinth.position.y = 0.125; cabPlinth.castShadow = true; cabGroup.add(cabPlinth);
 
-    const cabBack = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.5, 0.08), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-    cabBack.position.set(0, 1.5, 0.28); cabGroup.add(cabBack);
+    const cabBody = new THREE.Mesh(new THREE.BoxGeometry(4.5, 2.9, 0.65), cabSteelMat);
+    cabBody.position.y = 1.7; cabBody.castShadow = true; cabBody.receiveShadow = true; cabGroup.add(cabBody);
 
-    const dinRail = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 0.06), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7 }));
-    dinRail.position.set(-0.2, 1.85, 0.33); cabGroup.add(dinRail);
+    // Recessed mounting plate (piastra di fondo arancio/zincata)
+    const cabPlate = new THREE.Mesh(new THREE.BoxGeometry(4.1, 2.55, 0.06), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.6, roughness: 0.35 }));
+    cabPlate.position.set(0, 1.7, 0.31); cabPlate.receiveShadow = true; cabGroup.add(cabPlate);
+
+    // Open cabinet door swung left
+    const cabDoor = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.85, 0.07), cabSteelMat);
+    cabDoor.position.set(-2.95, 1.7, 1.15); cabDoor.rotation.y = Math.PI / 3; cabDoor.castShadow = true; cabGroup.add(cabDoor);
+
+    // Slotted grey cable ducts (canaline)
+    const ductMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 });
+    [2.45, 1.48, 0.72].forEach(y => {
+      const duct = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.12, 0.09), ductMat);
+      duct.position.set(0, y, 0.36); cabGroup.add(duct);
+    });
+
+    // Metallic DIN Rail
+    const dinRail = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.13, 0.05), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 }));
+    dinRail.position.set(-0.45, 1.98, 0.35); cabGroup.add(dinRail);
+
+    // Decorative 24V/400V wiring
+    const wireRed = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
+    const wireBlue = new THREE.MeshStandardMaterial({ color: 0x2563eb });
+    for (let s = 0; s < 4; s++) {
+      const wx = -1.55 + s * 0.72;
+      const w1 = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.36, 8), wireRed);
+      w1.position.set(wx - 0.05, 2.25, 0.37); cabGroup.add(w1);
+      const w2 = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.38, 8), wireBlue);
+      w2.position.set(wx + 0.05, 1.68, 0.37); cabGroup.add(w2);
+    }
 
     const cabSign = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.8, 0.5),
-      new THREE.MeshBasicMaterial({ map: makeLabelTex('QUADRO DIN & COMANDI', '#0f172a', '#38bdf8') })
+      new THREE.PlaneGeometry(3.0, 0.52),
+      new THREE.MeshBasicMaterial({ map: makeLabelTex('QUADRO ELETTRICO 400V', '#0f172a', '#38bdf8', '#38bdf8') })
     );
-    cabSign.position.set(0, 3.25, 0.1); cabGroup.add(cabSign);
+    cabSign.position.set(0, 3.48, 0.2); cabGroup.add(cabSign);
 
     const slotMeshes = [];
     for (let s = 0; s < 4; s++) {
       const slot = new THREE.Mesh(
-        new THREE.BoxGeometry(0.46, 0.52, 0.12),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x0284c7, emissiveIntensity: 0.25 })
+        new THREE.BoxGeometry(0.46, 0.52, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.5 })
       );
-      slot.position.set(-1.3 + s * 0.72, 1.85, 0.36);
+      slot.position.set(-1.55 + s * 0.72, 1.98, 0.38);
       slot.userData = { kind: 'slot', slotIdx: s, label: `SLOT ${s + 1}` };
       cabGroup.add(slot);
       slotMeshes.push(slot);
       interactables.push(slot);
     }
 
-    // Cabinet Action Controls (Bottom row & Right side)
+    // Cabinet Action Controls
     function makeControlButton(id, text, color, x, y) {
-      const m = new THREE.Mesh(
-        new THREE.BoxGeometry(0.42, 0.32, 0.14),
-        new THREE.MeshStandardMaterial({ color })
-      );
-      m.position.set(x, y, 0.36);
-      const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.18), new THREE.MeshBasicMaterial({ map: makeLabelTex(text) }));
-      lbl.position.set(0, -0.26, 0.01);
-      m.add(lbl);
-      m.userData = { kind: 'control', ctrlId: id, label: text };
-      cabGroup.add(m);
-      interactables.push(m);
-      return m;
+      const g = new THREE.Group();
+      g.position.set(x, y, 0.36);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.3, 0.08), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 }));
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 18), new THREE.MeshStandardMaterial({ color, roughness: 0.3, emissive: color, emissiveIntensity: 0.15 }));
+      cap.rotation.x = Math.PI / 2; cap.position.z = 0.06;
+      const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.17), new THREE.MeshBasicMaterial({ map: makeLabelTex(text, '#0f172a', '#f8fafc', '#475569') }));
+      lbl.position.set(0, -0.24, 0.02);
+      g.add(base, cap, lbl);
+      g.userData = { kind: 'control', ctrlId: id, label: text, lblMesh: lbl, capMesh: cap };
+      cabGroup.add(g);
+      interactables.push(g);
+      return g;
     }
 
-    makeControlButton('VERIFY_DIN', 'VERIFICA DIN', 0x0284c7, -0.2, 1.05);
-    const q1Mesh = makeControlButton('Q1_SW', 'Q1 (OFF)', 0xeab308, 1.45, 2.1);
-    makeControlButton('S2_BTN', 'S2 MARCIA', 0x22c55e, 1.45, 1.5);
-    makeControlButton('S1_BTN', 'S1 STOP', 0xef4444, 1.45, 0.9);
-    makeControlButton('S3_BTN', 'S3 INDIETRO', 0xf59e0b, 0.85, 0.9);
-    makeControlButton('F2_RST', 'F2 RESET', 0xf97316, 0.85, 1.5);
-    const t1DialBtn = makeControlButton('T1_DIAL', 'T1: 0s', 0x38bdf8, 0.85, 2.1);
+    makeControlButton('VERIFY_DIN', 'VERIFICA DIN', 0x0284c7, -0.45, 1.08);
+    const q1Mesh = makeControlButton('Q1_SW', 'Q1 (OFF)', 0xeab308, 1.55, 2.18);
+    makeControlButton('S2_BTN', 'S2 MARCIA', 0x22c55e, 1.55, 1.6);
+    makeControlButton('S1_BTN', 'S1 STOP', 0xef4444, 1.55, 1.02);
+    makeControlButton('S3_BTN', 'S3 INDIETRO', 0xf59e0b, 0.95, 1.02);
+    makeControlButton('F2_RST', 'F2 RESET', 0xf97316, 0.95, 1.6);
+    const t1DialBtn = makeControlButton('T1_DIAL', 'T1: 0s', 0x38bdf8, 0.95, 2.18);
 
     /* =========================================================
-       ZONE C: CONVEYOR, MOTOR & STACK LIGHT (RIGHT)
+       ZONE C: REALISTIC CONVEYOR, FINNED MOTOR & STACK LIGHT
        ========================================================= */
     const machGroup = new THREE.Group();
     machGroup.position.set(5.8, 0, -2.0);
     scene.add(machGroup);
 
-    const convBase = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.9, 5.2), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-    convBase.position.y = 0.45; machGroup.add(convBase);
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
+    // Support legs
+    [-0.72, 0.72].forEach(lx => {
+      [-2.2, 0, 2.2].forEach(lz => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), frameMat);
+        leg.position.set(lx, 0.45, lz); leg.castShadow = true; machGroup.add(leg);
+      });
+    });
+    // Side rails
+    [-0.75, 0.75].forEach(rx => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 5.2), frameMat);
+      rail.position.set(rx, 0.94, 0); rail.castShadow = true; machGroup.add(rail);
+    });
+    // Conveyor belt + rollers
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 5.0), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 }));
+    belt.position.y = 0.92; belt.receiveShadow = true; machGroup.add(belt);
+    const rollers = [];
+    [-2.5, 2.5].forEach(rz => {
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.44, 18), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.3 }));
+      r.rotation.z = Math.PI / 2; r.position.set(0, 0.92, rz);
+      machGroup.add(r); rollers.push(r);
+    });
 
-    const belt = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 5.0), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-    belt.position.y = 0.93; machGroup.add(belt);
+    // Industrial Crate / Package
+    const boxPkg = new THREE.Mesh(
+      new THREE.BoxGeometry(0.75, 0.56, 0.75),
+      new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 })
+    );
+    boxPkg.position.set(0, 1.24, 0); boxPkg.castShadow = true; machGroup.add(boxPkg);
 
-    const boxPkg = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.55, 0.7), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
-    boxPkg.position.set(0, 1.25, 0); machGroup.add(boxPkg);
+    // Finned 3-Phase Induction Motor M1
+    const motorGroup = new THREE.Group();
+    motorGroup.position.set(-1.35, 0.62, 1.6);
+    machGroup.add(motorGroup);
+    const motorMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, metalness: 0.55, roughness: 0.35 });
+    const motorBody = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.85, 22), motorMat);
+    motorBody.rotation.z = Math.PI / 2; motorBody.castShadow = true; motorGroup.add(motorBody);
+    // Cooling fins
+    for (let f = 0; f < 10; f++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.84, 0.03), motorMat);
+      fin.rotation.x = (f / 10) * Math.PI; motorGroup.add(fin);
+    }
+    // Terminal box on top
+    const tBox = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.24), motorMat);
+    tBox.position.set(0, 0.44, 0); motorGroup.add(tBox);
+    // Motor plinth
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.25, 0.9), frameMat);
+    plinth.position.set(0, -0.49, 0); plinth.castShadow = true; motorGroup.add(plinth);
 
-    // 3-Phase Motor + Fan
-    const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.9, 18), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.4 }));
-    motor.rotation.z = Math.PI / 2; motor.position.set(-1.3, 0.65, 1.6); machGroup.add(motor);
     const fanGroup = new THREE.Group();
-    fanGroup.position.set(-1.78, 0.65, 1.6);
-    const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.65, 0.12), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-    const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 0.65), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+    fanGroup.position.set(-0.46, 0, 0);
+    const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.64, 0.11), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }));
+    const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.11, 0.64), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }));
     fanGroup.add(blade1, blade2);
-    machGroup.add(fanGroup);
+    motorGroup.add(fanGroup);
 
-    // Stack Light
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.2), new THREE.MeshStandardMaterial({ color: 0x64748b }));
-    pole.position.set(-1.0, 1.1, -2.2); machGroup.add(pole);
-    const lampRed = new THREE.Mesh(new THREE.SphereGeometry(0.16), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.1 }));
-    lampRed.position.set(-1.0, 2.45, -2.2); machGroup.add(lampRed);
-    const lampAmb = new THREE.Mesh(new THREE.SphereGeometry(0.16), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.8 }));
-    lampAmb.position.set(-1.0, 2.15, -2.2); machGroup.add(lampAmb);
-    const lampGrn = new THREE.Mesh(new THREE.SphereGeometry(0.16), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.1 }));
-    lampGrn.position.set(-1.0, 1.85, -2.2); machGroup.add(lampGrn);
+    // Segmented Industrial Stack Light + Real PointLight
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.1, 14), frameMat);
+    pole.position.set(-1.1, 1.05, -2.3); pole.castShadow = true; machGroup.add(pole);
+    const lampRed = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 18), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.1, roughness: 0.2 }));
+    lampRed.position.set(-1.1, 2.6, -2.3); machGroup.add(lampRed);
+    const lampAmb = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 18), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.9, roughness: 0.2 }));
+    lampAmb.position.set(-1.1, 2.34, -2.3); machGroup.add(lampAmb);
+    const lampGrn = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 18), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.1, roughness: 0.2 }));
+    lampGrn.position.set(-1.1, 2.08, -2.3); machGroup.add(lampGrn);
+    const stackGlow = new THREE.PointLight(0xf59e0b, 1.5, 6);
+    stackGlow.position.set(-1.1, 2.4, -2.3); machGroup.add(stackGlow);
 
     // Held Item in Camera Hand
     const handGroup = new THREE.Group();
-    handGroup.position.set(0.45, -0.35, -0.7);
+    handGroup.position.set(0.44, -0.34, -0.68);
     camera.add(handGroup);
 
     function updateHandVisual() {
       handGroup.clear();
       if (state.held) {
-        handGroup.add(buildComponentMesh(state.held, 0.65));
+        handGroup.add(buildComponentMesh(state.held, 0.62));
         $('hudHand').textContent = COMPONENTS[state.held].short;
       } else {
         $('hudHand').textContent = 'NESSUNO';
@@ -535,9 +748,10 @@
     }
 
     function updateStackLight(mode) {
-      lampRed.material.emissiveIntensity = mode === 'red' ? 1.5 : 0.08;
-      lampAmb.material.emissiveIntensity = mode === 'amber' ? 1.2 : 0.08;
-      lampGrn.material.emissiveIntensity = mode === 'green' ? 1.5 : 0.08;
+      lampRed.material.emissiveIntensity = mode === 'red' ? 1.8 : 0.08;
+      lampAmb.material.emissiveIntensity = mode === 'amber' ? 1.4 : 0.08;
+      lampGrn.material.emissiveIntensity = mode === 'green' ? 1.8 : 0.08;
+      stackGlow.color.setHex(mode === 'red' ? 0xef4444 : mode === 'green' ? 0x22c55e : 0xf59e0b);
     }
 
     function showToast(msg, ok = true) {
@@ -588,7 +802,6 @@
       if (!state.playing || !controls.isLocked || !currentTarget) return;
       const ud = currentTarget.userData;
 
-      // 1. Pick from Shelf
       if (ud.kind === 'shelf') {
         sfxPick();
         state.held = ud.compKey;
@@ -597,7 +810,6 @@
         return;
       }
 
-      // 2. Place / Remove on DIN Slot
       if (ud.kind === 'slot') {
         if (state.phase !== 'din') { showToast('Quadro già cablato! Esegui la manovra a destra.', false); return; }
         const idx = ud.slotIdx;
@@ -624,7 +836,6 @@
         return;
       }
 
-      // 3. Cabinet Controls
       if (ud.kind === 'control') {
         const id = ud.ctrlId;
         const m = MISSIONS[state.missionIdx];
@@ -638,8 +849,8 @@
             state.opsDone = [];
             state.q1On = false;
             state.t1Sec = 0;
-            q1Mesh.children[0].material.map = makeLabelTex('Q1 (OFF)');
-            t1DialBtn.children[0].material.map = makeLabelTex('T1: 0s');
+            q1Mesh.userData.lblMesh.material.map = makeLabelTex('Q1 (OFF)', '#0f172a', '#f8fafc', '#475569');
+            t1DialBtn.userData.lblMesh.material.map = makeLabelTex('T1: 0s', '#0f172a', '#f8fafc', '#475569');
             updateMissionHud();
             showToast('✅ Ordine DIN perfetto! Ora esegui la manovra fisica.', true);
           } else {
@@ -660,11 +871,11 @@
         let action = id;
         if (id === 'Q1_SW') {
           state.q1On = !state.q1On;
-          q1Mesh.children[0].material.map = makeLabelTex(state.q1On ? 'Q1 (ON)' : 'Q1 (OFF)');
+          q1Mesh.userData.lblMesh.material.map = makeLabelTex(state.q1On ? 'Q1 (ON)' : 'Q1 (OFF)', '#0f172a', state.q1On ? '#22c55e' : '#f8fafc', '#475569');
           action = state.q1On ? 'Q1_ON' : 'Q1_OFF';
         } else if (id === 'T1_DIAL') {
           state.t1Sec = (state.t1Sec + 1) % 7;
-          t1DialBtn.children[0].material.map = makeLabelTex(`T1: ${state.t1Sec}s`);
+          t1DialBtn.userData.lblMesh.material.map = makeLabelTex(`T1: ${state.t1Sec}s`, '#0f172a', '#38bdf8', '#475569');
           sfxSnap();
           if (state.t1Sec !== 5) { showToast(`Timer T1 impostato a ${state.t1Sec}s (target: 5s)`, true); return; }
           action = 'T1_SET_5';
@@ -870,6 +1081,7 @@
 
       if (state.conveyorDir !== 0) {
         fanGroup.rotation.x += state.conveyorDir * dt * 10;
+        rollers.forEach(r => { r.rotation.x += state.conveyorDir * dt * 6; });
         boxPkg.position.z += state.conveyorDir * dt * 1.4;
         if (boxPkg.position.z > 2.0) boxPkg.position.z = -2.0;
         if (boxPkg.position.z < -2.0) boxPkg.position.z = 2.0;
