@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>OFFICINA 3D — Classifica Live LIM</title>
+  <style>
+    body { background: #090e14; color: #e2e8f0; font-family: 'Segoe UI', monospace; margin: 0; padding: 28px; }
+    h1 { color: #fbbf24; text-align: center; letter-spacing: 3px; margin: 0 0 6px; }
+    .sub { text-align: center; color: #94a3b8; margin-bottom: 22px; font-size: 14px; }
+    table { width: 100%; max-width: 1050px; margin: 0 auto; border-collapse: collapse; background: #111827; border: 1px solid #1e293b; }
+    th, td { padding: 14px; text-align: center; border-bottom: 1px solid #1e293b; font-size: 17px; }
+    th { background: #1e293b; color: #38bdf8; text-transform: uppercase; font-size: 13px; letter-spacing: 1px; }
+    tr:nth-child(1) td { color: #fbbf24; font-weight: bold; }
+    .rango { display: inline-block; padding: 4px 12px; border-radius: 4px; font-weight: bold; }
+    .rango-S { background: #fbbf24; color: #000; }
+    .rango-A { background: #22c55e; color: #000; }
+    .rango-B { background: #38bdf8; color: #000; }
+    .rango-C { background: #94a3b8; color: #000; }
+    .footer { text-align: center; margin-top: 26px; }
+    .btn-reset { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; padding: 8px 16px; cursor: pointer; font-family: inherit; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>🔧 OFFICINA 3D — CLASSIFICA LIVE</h1>
+  <div class="sub">RPG Manutenzione Elettrica • Aggiornamento automatico ogni 5 secondi</div>
+
+  <table>
+    <thead>
+      <tr><th>#</th><th>Operatore</th><th>Rango</th><th>Tempo</th><th>Errori</th><th>Schede 💡</th><th>Ora</th></tr>
+    </thead>
+    <tbody id="tbody"><tr><td colspan="7">Caricamento...</td></tr></tbody>
+  </table>
+
+  <div class="footer">
+    <button class="btn-reset" onclick="resetClassifica()">🗑 Reset Classifica Officina 3D</button>
+  </div>
+
+  <script>
+    const VALID_RANGHI = new Set(['S', 'A', 'B', 'C']);
+    const escapeHtml = (str) => String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    async function carica() {
+      const tbody = document.getElementById('tbody');
+      try {
+        const res = await fetch('/api/classifica');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const dati = await res.json();
+
+        if (!dati.length) {
+          tbody.innerHTML = '<tr><td colspan="7">Nessun tecnico ha ancora completato il turno in Officina 3D...</td></tr>';
+          return;
+        }
+        tbody.innerHTML = dati.map((d, i) => {
+          const rango = VALID_RANGHI.has(d.rango) ? d.rango : 'C';
+          return `
+            <tr>
+              <td>${i + 1}°</td>
+              <td>${escapeHtml(d.squadra)}</td>
+              <td><span class="rango rango-${rango}">${rango}</span></td>
+              <td>${escapeHtml(d.tempoTesto)}</td>
+              <td>${Number(d.errori) || 0}</td>
+              <td>${Number(d.ispezioni) || 0}</td>
+              <td>${escapeHtml(d.timestamp)}</td>
+            </tr>`;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="7">Errore di connessione alla classifica...</td></tr>';
+      }
+    }
+
+    async function resetClassifica() {
+      const pin = prompt('Inserisci PIN docente per azzerare la classifica Officina 3D:');
+      if (!pin) return;
+      const res = await fetch(`/api/classifica?pin=${encodeURIComponent(pin)}`, { method: 'DELETE' });
+      if (res.ok) carica(); else alert('PIN errato!');
+    }
+
+    carica();
+    setInterval(carica, 5000);
+  </script>
+</body>
+</html>

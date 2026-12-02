@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OFFICINA 3D — RPG Manutenzione Elettrica</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    body { margin: 0; overflow: hidden; background: #070b11; font-family: 'JetBrains Mono', monospace; color: #e2f1ff; user-select: none; }
+    .font-tech { font-family: 'Orbitron', 'JetBrains Mono', monospace; }
+    #crosshair {
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 14px; height: 14px; pointer-events: none; z-index: 20;
+    }
+    #crosshair::before, #crosshair::after {
+      content: ''; position: absolute; background: rgba(0, 229, 255, 0.9);
+      box-shadow: 0 0 6px rgba(0, 229, 255, 0.8);
+    }
+    #crosshair::before { left: 6px; top: 0; width: 2px; height: 14px; }
+    #crosshair::after { top: 6px; left: 0; width: 14px; height: 2px; }
+    #crosshair.active::before, #crosshair.active::after { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+  </style>
+</head>
+<body>
+  <div id="canvasHost" class="fixed inset-0"></div>
+  <div id="crosshair" class="hidden"></div>
+
+  <!-- TOP HUD -->
+  <header id="hudTop" class="hidden fixed top-0 left-0 right-0 z-20 p-3 pointer-events-none">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-start justify-between gap-3">
+      <div class="bg-slate-950/85 backdrop-blur border border-cyan-500/40 rounded-xl px-4 py-2.5 max-w-md pointer-events-auto">
+        <div class="flex items-center gap-2 text-[10px] font-bold tracking-widest text-amber-400 uppercase">
+          <span>🔧 MISSIONE <span id="hudMissionIdx">1</span>/4</span>
+          <span>•</span>
+          <span id="hudPhaseBadge" class="text-cyan-300">FASE 1: ASSEMBLAGGIO DIN</span>
+        </div>
+        <div id="hudMissionTitle" class="font-tech text-sm text-white font-bold mt-0.5"></div>
+        <div id="hudMissionDesc" class="text-xs text-slate-300 mt-1 leading-relaxed"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="bg-slate-950/85 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+          IN MANO: <strong id="hudHand" class="text-amber-300">NESSUNO</strong>
+        </div>
+        <div class="bg-slate-950/85 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+          ERRORI: <strong id="hudErrors" class="text-rose-400">0</strong>
+        </div>
+        <div class="bg-slate-950/85 border border-cyan-500/50 rounded-lg px-3.5 py-2 font-tech text-sm font-bold text-cyan-300">
+          ⏱ <span id="hudTimer">00:00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- INTERACTION PROMPT & FEEDBACK -->
+  <div id="hudPrompt" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-xl bg-slate-950/90 border border-amber-400/70 text-xs font-bold text-amber-200 pointer-events-none shadow-lg"></div>
+  <div id="hudToast" class="hidden fixed top-28 left-1/2 -translate-x-1/2 z-30 px-5 py-2.5 rounded-xl border text-xs font-extrabold shadow-xl pointer-events-none"></div>
+
+  <!-- CONTROLS BAR -->
+  <div id="hudControls" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-slate-950/80 border border-slate-700 text-[11px] text-slate-300 pointer-events-none">
+    <strong class="text-cyan-300">WASD</strong> Muovi • <strong class="text-cyan-300">Mouse</strong> Guarda • <strong class="text-amber-300">Click / E</strong> Prendi/Monta/Aziona • <strong class="text-rose-300">R</strong> Rimuovi • <strong class="text-emerald-300">I</strong> Scheda 💡 • <strong class="text-slate-400">ESC</strong> Pausa
+  </div>
+
+  <!-- START OVERLAY -->
+  <div id="screenStart" class="fixed inset-0 z-40 bg-slate-950/92 backdrop-blur flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full bg-slate-900 border border-amber-400/40 rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold mb-3">
+        🔧 OFFICINA 3D • RPG MANUTENZIONE INDUSTRIALE
+      </div>
+      <h1 class="font-tech text-2xl sm:text-4xl font-extrabold text-white mb-2">TURNO DI NOTTE IN REPARTO</h1>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
+        Esplora l'officina in prima persona: vai allo <strong class="text-amber-300">Scaffale Ricambi</strong>, riconosci il componente giusto (evitando le esche!), portalo al <strong class="text-cyan-300">Quadro Elettrico</strong>, montalo nella sequenza corretta sulla guida DIN e poi esegui la <strong class="text-emerald-300">manovra fisica</strong> per avviare il nastro trasportatore!
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs mb-6">
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-cyan-300 block mb-1">1. RICONOSCI</strong>Leggi etichetta e forma, oppure premi <strong>I</strong> per la scheda 💡.</div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-amber-300 block mb-1">2. ORDINA SU DIN</strong>Inserisci i 4 componenti negli slot nell'ordine logico esatto.</div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-emerald-300 block mb-1">3. MANOVRA 3D</strong>Gira Q1, premi i pulsanti reali sul quadro e avvia l'impianto!</div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+        <div class="flex-1">
+          <label for="inputOperator" class="block text-xs text-slate-400 uppercase mb-1">Nome e Cognome Operatore</label>
+          <input id="inputOperator" type="text" maxlength="28" value="TECNICO-01" placeholder="Es. Luca Bianchi - 4B"
+            class="w-full px-3.5 py-3 rounded-lg bg-black border border-slate-600 focus:border-amber-400 focus:outline-none text-amber-300 font-bold" />
+        </div>
+        <button id="btnStart" type="button" class="px-6 py-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold uppercase tracking-wider">
+          ENTRA IN OFFICINA ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE / RESUME OVERLAY -->
+  <div id="modalPause" class="hidden fixed inset-0 z-30 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-sm w-full bg-slate-900 border border-cyan-400/50 rounded-2xl p-6 text-center">
+      <h2 class="font-tech text-xl text-cyan-300 mb-2">TURNO IN PAUSA</h2>
+      <p class="text-xs text-slate-300 mb-5">Clicca per riprendere il controllo in prima persona (WASD + Mouse).</p>
+      <button id="btnResume" type="button" class="w-full py-3 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs uppercase">RIPRENDI TURNO ▶</button>
+    </div>
+  </div>
+
+  <!-- EDUCATIONAL GLOSSARY MODAL (I KEY) -->
+  <div id="modalGlossary" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-lg w-full bg-slate-900 border-2 border-amber-400/70 rounded-2xl p-5 shadow-2xl">
+      <div class="text-[10px] font-bold tracking-widest text-amber-400 uppercase">💡 SCHEDA DIDATTICA COMPONENTE 3D</div>
+      <h3 id="glossaryTitle" class="font-tech text-lg text-cyan-300 mt-1 mb-2"></h3>
+      <p id="glossaryBody" class="text-xs sm:text-[13px] text-slate-200 leading-relaxed mb-3"></p>
+      <div id="glossarySymbol" class="p-2.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-amber-200 font-mono mb-4"></div>
+      <button id="btnGlossaryOk" type="button" class="w-full py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs uppercase">TORNA IN OFFICINA ✔</button>
+    </div>
+  </div>
+
+  <!-- FINAL VICTORY MODAL -->
+  <div id="screenReport" class="hidden fixed inset-0 z-40 bg-slate-950/92 backdrop-blur flex items-center justify-center p-4">
+    <div class="max-w-xl w-full bg-slate-900 border-2 border-emerald-500/70 rounded-2xl p-6 sm:p-8">
+      <div class="flex items-center justify-between gap-4 mb-5">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-bold">🏆 IMPIANTO COLLAUDATO AL 100%</span>
+          <h2 class="font-tech text-2xl text-emerald-400 mt-2">TURNO COMPLETATO!</h2>
+        </div>
+        <div class="text-center px-4 py-2 rounded-xl bg-slate-950 border border-amber-400/50">
+          <div class="text-[10px] text-slate-400">RANGO</div>
+          <div id="repRank" class="font-tech text-3xl font-extrabold text-amber-300">S</div>
+          <div id="repRankTitle" class="text-[10px] text-amber-200 font-bold">Capo Reparto</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 mb-4 text-xs">
+        <div><div class="text-[10px] text-slate-500">OPERATORE</div><div id="repOp" class="font-bold text-amber-300 mt-0.5">—</div></div>
+        <div><div class="text-[10px] text-slate-500">TEMPO</div><div id="repTime" class="font-tech text-emerald-400 mt-0.5">—</div></div>
+        <div><div class="text-[10px] text-slate-500">ERRORI</div><div id="repErr" class="font-tech text-rose-400 mt-0.5">0</div></div>
+        <div><div class="text-[10px] text-slate-500">SCHEDE 💡</div><div id="repInsp" class="font-tech text-cyan-300 mt-0.5">0</div></div>
+      </div>
+      <div id="leaderboardStatus" class="mb-4 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-cyan-300">
+        ⏳ Invio punteggio alla Classifica Officina 3D...
+      </div>
+      <button id="btnRestart" type="button" class="w-full py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase">NUOVA PARTITA ↻</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+
+    const $ = (id) => document.getElementById(id);
+
+    /* =========================================================
+       1. COMPONENT CATALOG & GLOSSARY (💡)
+       ========================================================= */
+    const COMPONENTS = {
+      Q1: {
+        name: 'Q1 — Sezionatore Generale', short: 'Q1', color: 0xeab308, accent: 0xdc2626, shape: 'rotary',
+        desc: 'Interruttore sezionatore tripolare di potenza. Isola elettricamente l\'intero quadro dalla rete 400V prima di qualsiasi manovra.',
+        iec: 'Potenza: morsetti 1-2, 3-4, 5-6. Va chiuso per primo per dare tensione.'
+      },
+      S0: {
+        name: 'S0 — Fungo Emergenza (NC)', short: 'S0 NC', color: 0xfacc15, accent: 0xdc2626, shape: 'mushroom',
+        desc: 'Pulsante di arresto d\'emergenza a fungo rosso su base gialla. È Normalmente Chiuso (NC) e resta bloccato quando premuto.',
+        iec: 'Morsetti IEC: 11-12 (NC). Si monta in testa al circuito di comando.'
+      },
+      S1: {
+        name: 'S1 — Pulsante Arresto (NC)', short: 'S1 NC', color: 0x1e293b, accent: 0xef4444, shape: 'button',
+        desc: 'Pulsante rosso di arresto normale. A riposo lascia passare corrente; premendolo apre il circuito e diseccita la bobina.',
+        iec: 'Morsetti IEC: 1-2 (NC).'
+      },
+      S2: {
+        name: 'S2 — Pulsante Marcia (NA)', short: 'S2 NA', color: 0x1e293b, accent: 0x22c55e, shape: 'button',
+        desc: 'Pulsante verde di avvio. A riposo è aperto; premendolo chiude il circuito portando tensione alla bobina del teleruttore.',
+        iec: 'Morsetti IEC: 3-4 (NA).'
+      },
+      KM1: {
+        name: 'KM1 — Teleruttore Avanti', short: 'KM1', color: 0x334155, accent: 0x38bdf8, shape: 'contactor',
+        desc: 'Contattore elettromagnetico principale: quando la bobina A1-A2 è alimentata chiude i contatti di potenza e l\'autoritenuta 13-14.',
+        iec: 'Bobina: A1-A2 | Autoritenuta NA: 13-14.'
+      },
+      KM2: {
+        name: 'KM2 — Teleruttore Indietro / Rit.', short: 'KM2', color: 0x334155, accent: 0xf59e0b, shape: 'contactor',
+        desc: 'Secondo contattore di potenza usato per invertire due fasi (teleinversione) oppure per il secondo stadio in avviamento ritardato.',
+        iec: 'Bobina: A1-A2 | Richiede interblocco se usato in teleinversione.'
+      },
+      INT: {
+        name: 'INT — Blocco Interblocco (NC)', short: 'INT NC', color: 0x475569, accent: 0xf43f5e, shape: 'aux',
+        desc: 'Contatto ausiliario NC di interblocco elettrico: impedisce a KM1 e KM2 di chiudersi contemporaneamente evitando un cortocircuito tra fasi.',
+        iec: 'Morsetti IEC: 21-22 (NC).'
+      },
+      F2: {
+        name: 'F2 — Relè Termico (95-96 NC)', short: 'F2 NC', color: 0x7c2d12, accent: 0xf97316, shape: 'thermal',
+        desc: 'Protezione contro il sovraccarico prolungato del motore. Se scatta apre il contatto 95-96 fermando KM1 e richiede il riarmo manuale.',
+        iec: 'Contatto NC protezione: 95-96 | Allarme NA: 97-98.'
+      },
+      T1: {
+        name: 'T1 — Temporizzatore (Timer)', short: 'T1', color: 0x1e3a8a, accent: 0xfbbf24, shape: 'timer',
+        desc: 'Relè temporizzato con manopola di regolazione: ritarda l\'attivazione di KM2 dopo l\'avvio di KM1.',
+        iec: 'Contatto temporizzato NA: 15-18 o 67-68.'
+      },
+      DECOY_NA: {
+        name: 'Contatto Ausiliario (NA 13-14)', short: 'AUX NA', color: 0x475569, accent: 0x10b981, shape: 'aux',
+        desc: 'Semplice contatto ausiliario Normalmente Aperto (esca sullo scaffale): non va usato al posto di un contatto NC di sicurezza o interblocco!',
+        iec: 'Morsetti IEC: 13-14 (NA).'
+      }
+    };
+
+    const MISSIONS = [
+      {
+        title: 'MARCIA-ARRESTO DEL NASTRO',
+        descDin: 'Prendi dallo scaffale e monta su guida DIN in ordine: Q1 → S1 (Arresto NC) → S2 (Marcia NA) → KM1.',
+        descOps: 'Quadro cablato! Ora esegui la manovra fisica sul quadro: chiudi Q1 e poi premi S2 (Marcia).',
+        dinOrder: ['Q1', 'S1', 'S2', 'KM1'],
+        opsSeq: ['Q1_ON', 'S2_PRESS'],
+        faultLight: 'amber'
+      },
+      {
+        title: 'EMERGENZA & PROTEZIONE TERMICA',
+        descDin: 'Il motore è andato in sovraccarico! Monta in ordine la catena di sicurezza: S0 (Fungo NC) → F2 (Termico NC) → S1 (NC) → KM1.',
+        descOps: 'Sicurezza montata! Ora premi RESET su F2, assicurati che Q1 sia chiuso (ON) e premi S2.',
+        dinOrder: ['S0', 'F2', 'S1', 'KM1'],
+        opsSeq: ['F2_RESET', 'Q1_ON', 'S2_PRESS'],
+        faultLight: 'red'
+      },
+      {
+        title: 'TELEINVERSIONE CON INTERBLOCCO',
+        descDin: 'Devi invertire il nastro senza cortocircuiti! Monta in ordine: KM1 → INT (Interblocco NC) → KM2 → S1 (NC).',
+        descOps: 'Esegui la manovra sicura: premi S2 (Avanti), poi S1 (Arresto), infine S3 (Indietro).',
+        dinOrder: ['KM1', 'INT', 'KM2', 'S1'],
+        opsSeq: ['S2_PRESS', 'S1_PRESS', 'S3_PRESS'],
+        faultLight: 'amber'
+      },
+      {
+        title: 'AVVIAMENTO TEMPORIZZATO (T1)',
+        descDin: 'Ultimo collaudo! Monta in ordine: S2 (Marcia NA) → T1 (Timer) → KM1 → KM2.',
+        descOps: 'Imposta il Timer T1 su 5s (clicca la manopola), chiudi Q1 e premi S2 per completare il turno!',
+        dinOrder: ['S2', 'T1', 'KM1', 'KM2'],
+        opsSeq: ['T1_SET_5', 'Q1_ON', 'S2_PRESS'],
+        faultLight: 'amber'
+      }
+    ];
+
+    /* =========================================================
+       2. GAME STATE & WEB AUDIO
+       ========================================================= */
+    const state = {
+      playing: false,
+      operator: 'TECNICO-01',
+      missionIdx: 0,
+      phase: 'din', // 'din' | 'ops'
+      held: null,
+      slots: [null, null, null, null],
+      opsDone: [],
+      q1On: false,
+      t1Sec: 0,
+      conveyorDir: 0, // 0=stop, 1=fwd, -1=rev
+      elapsed: 0,
+      errors: 0,
+      inspections: 0
+    };
+
+    let audioCtx = null;
+    function tone(freq, dur, type = 'triangle', vol = 0.08, delay = 0) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const t = audioCtx.currentTime + delay;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      } catch (e) {}
+    }
+    const sfxPick = () => tone(660, 0.06, 'triangle', 0.06);
+    const sfxSnap = () => { tone(240, 0.05, 'square', 0.07); tone(520, 0.07, 'triangle', 0.07, 0.04); };
+    const sfxOk = () => { tone(587, 0.1, 'triangle', 0.08); tone(880, 0.18, 'triangle', 0.09, 0.09); };
+    const sfxErr = () => { tone(180, 0.16, 'sawtooth', 0.09); tone(135, 0.22, 'sawtooth', 0.09, 0.12); };
+
+    /* =========================================================
+       3. THREE.JS SCENE SETUP
+       ========================================================= */
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b121c);
+    scene.fog = new THREE.Fog(0x0b121c, 14, 34);
+
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(0, 1.65, 5.2);
+    scene.add(camera);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    $('canvasHost').appendChild(renderer.domElement);
+
+    const controls = new PointerLockControls(camera, renderer.domElement);
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xcbd5e1, 0.75));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    keyLight.position.set(4, 10, 6);
+    scene.add(keyLight);
+    const shelfLight = new THREE.PointLight(0xfbbf24, 1.4, 12);
+    shelfLight.position.set(-5.5, 3.6, -1);
+    scene.add(shelfLight);
+    const cabLight = new THREE.PointLight(0x38bdf8, 1.4, 12);
+    cabLight.position.set(0, 3.6, -3.2);
+    scene.add(cabLight);
+
+    // Helper: Canvas Label Texture
+    function makeLabelTex(text, bg = '#0f172a', fg = '#f8fafc') {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 96;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 256, 96);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, 250, 90);
+      ctx.fillStyle = fg; ctx.font = 'bold 34px monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, 48);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Floor & Walls
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 20),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(24, 24, 0x334155, 0x1e293b);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(24, 6, 0.3), wallMat);
+    backWall.position.set(0, 3, -8.5);
+    scene.add(backWall);
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 6, 20), wallMat);
+    leftWall.position.set(-11, 3, 0);
+    scene.add(leftWall);
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 6, 20), wallMat);
+    rightWall.position.set(11, 3, 0);
+    scene.add(rightWall);
+
+    const interactables = [];
+
+    // Procedural 3D Component Builder
+    function buildComponentMesh(key, scale = 1) {
+      const cfg = COMPONENTS[key];
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.34, 0.38, 0.24),
+        new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.5 })
+      );
+      g.add(body);
+
+      if (cfg.shape === 'mushroom') {
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.08, 16), new THREE.MeshStandardMaterial({ color: cfg.accent }));
+        cap.rotation.x = Math.PI / 2; cap.position.z = 0.16; g.add(cap);
+      } else if (cfg.shape === 'button') {
+        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.07, 16), new THREE.MeshStandardMaterial({ color: cfg.accent }));
+        btn.rotation.x = Math.PI / 2; btn.position.z = 0.14; g.add(btn);
+      } else if (cfg.shape === 'rotary') {
+        const lever = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.08), new THREE.MeshStandardMaterial({ color: cfg.accent }));
+        lever.position.z = 0.15; g.add(lever);
+      } else {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.05), new THREE.MeshStandardMaterial({ color: cfg.accent }));
+        bar.position.set(0, 0.08, 0.13); g.add(bar);
+      }
+
+      const lbl = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.32, 0.12),
+        new THREE.MeshBasicMaterial({ map: makeLabelTex(cfg.short) })
+      );
+      lbl.position.set(0, -0.1, 0.125);
+      g.add(lbl);
+      g.scale.setScalar(scale);
+      return g;
+    }
+
+    /* =========================================================
+       ZONE A: SHELF / WAREHOUSE (LEFT)
+       ========================================================= */
+    const shelfGroup = new THREE.Group();
+    shelfGroup.position.set(-6.5, 0, -1.5);
+    shelfGroup.rotation.y = Math.PI / 3;
+    scene.add(shelfGroup);
+
+    const rackMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.4, roughness: 0.5 });
+    const plank1 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.08, 0.9), rackMat);
+    plank1.position.y = 1.0; shelfGroup.add(plank1);
+    const plank2 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.08, 0.9), rackMat);
+    plank2.position.y = 1.85; shelfGroup.add(plank2);
+    [-2.3, 2.3].forEach(x => {
+      [-0.4, 0.4].forEach(z => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.5, 0.08), rackMat);
+        leg.position.set(x, 1.25, z); shelfGroup.add(leg);
+      });
+    });
+
+    const shelfSign = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.6, 0.6),
+      new THREE.MeshBasicMaterial({ map: makeLabelTex('SCAFFALE RICAMBI', '#1e293b', '#fbbf24') })
+    );
+    shelfSign.position.set(0, 2.55, 0.1);
+    shelfGroup.add(shelfSign);
+
+    const shelfKeys = ['Q1', 'S0', 'S1', 'S2', 'KM1', 'KM2', 'INT', 'F2', 'T1', 'DECOY_NA'];
+    shelfKeys.forEach((key, i) => {
+      const row = i < 5 ? 0 : 1;
+      const col = i % 5;
+      const comp = buildComponentMesh(key, 1.0);
+      comp.position.set(-1.8 + col * 0.9, row === 0 ? 1.23 : 2.08, 0);
+      comp.userData = { kind: 'shelf', compKey: key, label: `${COMPONENTS[key].name}` };
+      shelfGroup.add(comp);
+      interactables.push(comp);
+    });
+
+    /* =========================================================
+       ZONE B: OPEN ELECTRICAL CABINET & DIN RAIL (CENTER)
+       ========================================================= */
+    const cabGroup = new THREE.Group();
+    cabGroup.position.set(0, 0, -5.8);
+    scene.add(cabGroup);
+
+    const cabBody = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.0, 0.6), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.3 }));
+    cabBody.position.y = 1.5; cabGroup.add(cabBody);
+
+    const cabBack = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.5, 0.08), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    cabBack.position.set(0, 1.5, 0.28); cabGroup.add(cabBack);
+
+    const dinRail = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 0.06), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7 }));
+    dinRail.position.set(-0.2, 1.85, 0.33); cabGroup.add(dinRail);
+
+    const cabSign = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.8, 0.5),
+      new THREE.MeshBasicMaterial({ map: makeLabelTex('QUADRO DIN & COMANDI', '#0f172a', '#38bdf8') })
+    );
+    cabSign.position.set(0, 3.25, 0.1); cabGroup.add(cabSign);
+
+    const slotMeshes = [];
+    for (let s = 0; s < 4; s++) {
+      const slot = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.52, 0.12),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x0284c7, emissiveIntensity: 0.25 })
+      );
+      slot.position.set(-1.3 + s * 0.72, 1.85, 0.36);
+      slot.userData = { kind: 'slot', slotIdx: s, label: `SLOT ${s + 1}` };
+      cabGroup.add(slot);
+      slotMeshes.push(slot);
+      interactables.push(slot);
+    }
+
+    // Cabinet Action Controls (Bottom row & Right side)
+    function makeControlButton(id, text, color, x, y) {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.32, 0.14),
+        new THREE.MeshStandardMaterial({ color })
+      );
+      m.position.set(x, y, 0.36);
+      const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.18), new THREE.MeshBasicMaterial({ map: makeLabelTex(text) }));
+      lbl.position.set(0, -0.26, 0.01);
+      m.add(lbl);
+      m.userData = { kind: 'control', ctrlId: id, label: text };
+      cabGroup.add(m);
+      interactables.push(m);
+      return m;
+    }
+
+    makeControlButton('VERIFY_DIN', 'VERIFICA DIN', 0x0284c7, -0.2, 1.05);
+    const q1Mesh = makeControlButton('Q1_SW', 'Q1 (OFF)', 0xeab308, 1.45, 2.1);
+    makeControlButton('S2_BTN', 'S2 MARCIA', 0x22c55e, 1.45, 1.5);
+    makeControlButton('S1_BTN', 'S1 STOP', 0xef4444, 1.45, 0.9);
+    makeControlButton('S3_BTN', 'S3 INDIETRO', 0xf59e0b, 0.85, 0.9);
+    makeControlButton('F2_RST', 'F2 RESET', 0xf97316, 0.85, 1.5);
+    const t1DialBtn = makeControlButton('T1_DIAL', 'T1: 0s', 0x38bdf8, 0.85, 2.1);
+
+    /* =========================================================
+       ZONE C: CONVEYOR, MOTOR & STACK LIGHT (RIGHT)
+       ========================================================= */
+    const machGroup = new THREE.Group();
+    machGroup.position.set(5.8, 0, -2.0);
+    scene.add(machGroup);
+
+    const convBase = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.9, 5.2), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+    convBase.position.y = 0.45; machGroup.add(convBase);
+
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 5.0), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    belt.position.y = 0.93; machGroup.add(belt);
+
+    const boxPkg = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.55, 0.7), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+    boxPkg.position.set(0, 1.25, 0); machGroup.add(boxPkg);
+
+    // 3-Phase Motor + Fan
+    const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.9, 18), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.4 }));
+    motor.rotation.z = Math.PI / 2; motor.position.set(-1.3, 0.65, 1.6); machGroup.add(motor);
+    const fanGroup = new THREE.Group();
+    fanGroup.position.set(-1.78, 0.65, 1.6);
+    const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.65, 0.12), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+    const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 0.65), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+    fanGroup.add(blade1, blade2);
+    machGroup.add(fanGroup);
+
+    // Stack Light
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.2), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+    pole.position.set(-1.0, 1.1, -2.2); machGroup.add(pole);
+    const lampRed = new THREE.Mesh(new THREE.SphereGeometry(0.16), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.1 }));
+    lampRed.position.set(-1.0, 2.45, -2.2); machGroup.add(lampRed);
+    const lampAmb = new THREE.Mesh(new THREE.SphereGeometry(0.16), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.8 }));
+    lampAmb.position.set(-1.0, 2.15, -2.2); machGroup.add(lampAmb);
+    const lampGrn = new THREE.Mesh(new THREE.SphereGeometry(0.16), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.1 }));
+    lampGrn.position.set(-1.0, 1.85, -2.2); machGroup.add(lampGrn);
+
+    // Held Item in Camera Hand
+    const handGroup = new THREE.Group();
+    handGroup.position.set(0.45, -0.35, -0.7);
+    camera.add(handGroup);
+
+    function updateHandVisual() {
+      handGroup.clear();
+      if (state.held) {
+        handGroup.add(buildComponentMesh(state.held, 0.65));
+        $('hudHand').textContent = COMPONENTS[state.held].short;
+      } else {
+        $('hudHand').textContent = 'NESSUNO';
+      }
+    }
+
+    function updateStackLight(mode) {
+      lampRed.material.emissiveIntensity = mode === 'red' ? 1.5 : 0.08;
+      lampAmb.material.emissiveIntensity = mode === 'amber' ? 1.2 : 0.08;
+      lampGrn.material.emissiveIntensity = mode === 'green' ? 1.5 : 0.08;
+    }
+
+    function showToast(msg, ok = true) {
+      const el = $('hudToast');
+      el.textContent = msg;
+      el.className = `fixed top-28 left-1/2 -translate-x-1/2 z-30 px-5 py-2.5 rounded-xl border text-xs font-extrabold shadow-xl pointer-events-none ${
+        ok ? 'bg-emerald-950/95 border-emerald-400 text-emerald-300' : 'bg-rose-950/95 border-rose-400 text-rose-300'
+      }`;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function updateMissionHud() {
+      const m = MISSIONS[state.missionIdx];
+      $('hudMissionIdx').textContent = String(state.missionIdx + 1);
+      $('hudMissionTitle').textContent = m.title;
+      $('hudPhaseBadge').textContent = state.phase === 'din' ? 'FASE 1: ASSEMBLAGGIO DIN' : 'FASE 2: MANOVRA FISICA 3D';
+      $('hudMissionDesc').textContent = state.phase === 'din' ? m.descDin : m.descOps;
+      $('hudErrors').textContent = String(state.errors);
+      updateStackLight(state.phase === 'din' ? m.faultLight : 'amber');
+    }
+
+    function clearDinSlots() {
+      state.slots = [null, null, null, null];
+      slotMeshes.forEach((s) => {
+        s.children = [];
+        s.material.emissive.setHex(0x0284c7);
+      });
+    }
+
+    /* =========================================================
+       4. INTERACTION LOGIC (PICK, PLACE, VERIFY, OPERATE)
+       ========================================================= */
+    const raycaster = new THREE.Raycaster();
+    let currentTarget = null;
+
+    function getHitObject() {
+      raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+      const hits = raycaster.intersectObjects(interactables, true);
+      if (!hits.length || hits[0].distance > 5.0) return null;
+      let obj = hits[0].object;
+      while (obj && !obj.userData?.kind) obj = obj.parent;
+      return obj;
+    }
+
+    function handleInteract(removeMode = false) {
+      if (!state.playing || !controls.isLocked || !currentTarget) return;
+      const ud = currentTarget.userData;
+
+      // 1. Pick from Shelf
+      if (ud.kind === 'shelf') {
+        sfxPick();
+        state.held = ud.compKey;
+        updateHandVisual();
+        showToast(`Hai preso: ${COMPONENTS[ud.compKey].name}`, true);
+        return;
+      }
+
+      // 2. Place / Remove on DIN Slot
+      if (ud.kind === 'slot') {
+        if (state.phase !== 'din') { showToast('Quadro già cablato! Esegui la manovra a destra.', false); return; }
+        const idx = ud.slotIdx;
+        if (removeMode || (!state.held && state.slots[idx])) {
+          if (state.slots[idx]) {
+            sfxPick();
+            state.held = state.slots[idx];
+            state.slots[idx] = null;
+            slotMeshes[idx].children = [];
+            updateHandVisual();
+          }
+          return;
+        }
+        if (state.held) {
+          sfxSnap();
+          state.slots[idx] = state.held;
+          slotMeshes[idx].children = [];
+          const visual = buildComponentMesh(state.held, 0.95);
+          visual.position.z = 0.14;
+          slotMeshes[idx].add(visual);
+          state.held = null;
+          updateHandVisual();
+        }
+        return;
+      }
+
+      // 3. Cabinet Controls
+      if (ud.kind === 'control') {
+        const id = ud.ctrlId;
+        const m = MISSIONS[state.missionIdx];
+
+        if (id === 'VERIFY_DIN') {
+          if (state.phase !== 'din') return;
+          const ok = m.dinOrder.every((k, i) => state.slots[i] === k);
+          if (ok) {
+            sfxOk();
+            state.phase = 'ops';
+            state.opsDone = [];
+            state.q1On = false;
+            state.t1Sec = 0;
+            q1Mesh.children[0].material.map = makeLabelTex('Q1 (OFF)');
+            t1DialBtn.children[0].material.map = makeLabelTex('T1: 0s');
+            updateMissionHud();
+            showToast('✅ Ordine DIN perfetto! Ora esegui la manovra fisica.', true);
+          } else {
+            sfxErr();
+            state.errors++;
+            $('hudErrors').textContent = String(state.errors);
+            showToast('✖ Ordine o componenti errati sulla guida DIN!', false);
+          }
+          return;
+        }
+
+        if (state.phase !== 'ops') {
+          sfxErr();
+          showToast('Prima completa e verifica la guida DIN!', false);
+          return;
+        }
+
+        let action = id;
+        if (id === 'Q1_SW') {
+          state.q1On = !state.q1On;
+          q1Mesh.children[0].material.map = makeLabelTex(state.q1On ? 'Q1 (ON)' : 'Q1 (OFF)');
+          action = state.q1On ? 'Q1_ON' : 'Q1_OFF';
+        } else if (id === 'T1_DIAL') {
+          state.t1Sec = (state.t1Sec + 1) % 7;
+          t1DialBtn.children[0].material.map = makeLabelTex(`T1: ${state.t1Sec}s`);
+          sfxSnap();
+          if (state.t1Sec !== 5) { showToast(`Timer T1 impostato a ${state.t1Sec}s (target: 5s)`, true); return; }
+          action = 'T1_SET_5';
+        } else if (id === 'S2_BTN') action = 'S2_PRESS';
+        else if (id === 'S1_BTN') action = 'S1_PRESS';
+        else if (id === 'S3_BTN') action = 'S3_PRESS';
+        else if (id === 'F2_RST') action = 'F2_RESET';
+
+        const expected = m.opsSeq[state.opsDone.length];
+        if (action === expected) {
+          sfxSnap();
+          state.opsDone.push(action);
+          if (action === 'S2_PRESS') { state.conveyorDir = 1; updateStackLight('green'); }
+          if (action === 'S1_PRESS') { state.conveyorDir = 0; updateStackLight('amber'); }
+          if (action === 'S3_PRESS') { state.conveyorDir = -1; updateStackLight('green'); }
+
+          if (state.opsDone.length >= m.opsSeq.length) {
+            sfxOk();
+            showToast(`🏆 ${m.title} SUPERATA!`, true);
+            setTimeout(advanceMission, 1800);
+          } else {
+            showToast(`✔ Passo ${state.opsDone.length}/${m.opsSeq.length} eseguito!`, true);
+          }
+        } else {
+          sfxErr();
+          state.errors++;
+          $('hudErrors').textContent = String(state.errors);
+          state.opsDone = [];
+          state.conveyorDir = 0;
+          updateStackLight('red');
+          showToast(`✖ Sequenza di manovra errata! Riparti dall'inizio della manovra.`, false);
+        }
+      }
+    }
+
+    function advanceMission() {
+      state.missionIdx++;
+      state.conveyorDir = 0;
+      if (state.missionIdx >= MISSIONS.length) {
+        finishGame();
+        return;
+      }
+      state.phase = 'din';
+      state.held = null;
+      updateHandVisual();
+      clearDinSlots();
+      updateMissionHud();
+      showToast(`Nuova Missione ${state.missionIdx + 1}/4: vai allo scaffale!`, true);
+    }
+
+    function getRank() {
+      const eff = state.errors;
+      if (eff <= 2 && state.elapsed <= 900) return { l: 'S', t: 'Ingegnere Capo Reparto' };
+      if (eff <= 5) return { l: 'A', t: 'Tecnico Specializzato' };
+      if (eff <= 10) return { l: 'B', t: 'Manutentore di Linea' };
+      return { l: 'C', t: 'Apprendista Elettricista' };
+    }
+
+    async function finishGame() {
+      state.playing = false;
+      controls.unlock();
+      $('crosshair').classList.add('hidden');
+      const r = getRank();
+      const fmtTime = `${String(Math.floor(state.elapsed / 60)).padStart(2, '0')}:${String(state.elapsed % 60).padStart(2, '0')}`;
+      $('repRank').textContent = r.l;
+      $('repRankTitle').textContent = r.t;
+      $('repOp').textContent = state.operator;
+      $('repTime').textContent = fmtTime;
+      $('repErr').textContent = String(state.errors);
+      $('repInsp').textContent = String(state.inspections);
+      $('screenReport').classList.remove('hidden');
+
+      try {
+        const res = await fetch('/api/classifica', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            squadra: state.operator,
+            tempoSecondi: state.elapsed,
+            tempoTesto: fmtTime,
+            errori: state.errors,
+            ispezioni: state.inspections,
+            rango: r.l
+          })
+        });
+        if (!res.ok) throw new Error();
+        $('leaderboardStatus').className = 'mb-4 px-4 py-3 rounded-xl bg-emerald-950/60 border border-emerald-500 text-xs font-bold text-emerald-300';
+        $('leaderboardStatus').textContent = '✅ Punteggio registrato nella Classifica Officina 3D!';
+      } catch (e) {
+        $('leaderboardStatus').className = 'mb-4 px-4 py-3 rounded-xl bg-rose-950/60 border border-rose-500 text-xs font-bold text-rose-300';
+        $('leaderboardStatus').textContent = '⚠️ Server classifica non raggiungibile.';
+      }
+    }
+
+    /* =========================================================
+       5. MOVEMENT, INPUT & RENDER LOOP
+       ========================================================= */
+    const keys = {};
+    document.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (!state.playing) return;
+      if (e.code === 'KeyE') handleInteract(false);
+      if (e.code === 'KeyR') handleInteract(true);
+      if (e.code === 'KeyI' && currentTarget) {
+        const key = currentTarget.userData.compKey || (currentTarget.userData.kind === 'slot' ? state.slots[currentTarget.userData.slotIdx] : null);
+        if (key && COMPONENTS[key]) {
+          state.inspections++;
+          controls.unlock();
+          $('glossaryTitle').textContent = COMPONENTS[key].name;
+          $('glossaryBody').textContent = COMPONENTS[key].desc;
+          $('glossarySymbol').textContent = '📌 ' + COMPONENTS[key].iec;
+          $('modalGlossary').classList.remove('hidden');
+        }
+      }
+    });
+    document.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    renderer.domElement.addEventListener('mousedown', (e) => {
+      if (!state.playing) return;
+      if (!controls.isLocked) { controls.lock(); return; }
+      if (e.button === 0) handleInteract(false);
+      if (e.button === 2) handleInteract(true);
+    });
+    renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    controls.addEventListener('lock', () => {
+      $('modalPause').classList.add('hidden');
+      $('modalGlossary').classList.add('hidden');
+      $('crosshair').classList.remove('hidden');
+    });
+    controls.addEventListener('unlock', () => {
+      $('crosshair').classList.add('hidden');
+      if (state.playing && $('modalGlossary').classList.contains('hidden')) {
+        $('modalPause').classList.remove('hidden');
+      }
+    });
+
+    $('btnStart').addEventListener('click', () => {
+      state.operator = ($('inputOperator').value.trim() || 'TECNICO-01').toUpperCase();
+      state.playing = true;
+      state.missionIdx = 0;
+      state.phase = 'din';
+      state.elapsed = 0;
+      state.errors = 0;
+      state.inspections = 0;
+      state.held = null;
+      clearDinSlots();
+      updateHandVisual();
+      updateMissionHud();
+      $('screenStart').classList.add('hidden');
+      $('hudTop').classList.remove('hidden');
+      $('hudControls').classList.remove('hidden');
+      controls.lock();
+    });
+
+    $('btnResume').addEventListener('click', () => controls.lock());
+    $('btnGlossaryOk').addEventListener('click', () => { $('modalGlossary').classList.add('hidden'); controls.lock(); });
+    $('btnRestart').addEventListener('click', () => location.reload());
+
+    setInterval(() => {
+      if (!state.playing) return;
+      state.elapsed++;
+      $('hudTimer').textContent = `${String(Math.floor(state.elapsed / 60)).padStart(2, '0')}:${String(state.elapsed % 60).padStart(2, '0')}`;
+    }, 1000);
+
+    let prevTime = performance.now();
+    function animate() {
+      requestAnimationFrame(animate);
+      const now = performance.now();
+      const dt = Math.min((now - prevTime) / 1000, 0.1);
+      prevTime = now;
+
+      if (state.playing && controls.isLocked) {
+        const speed = 4.6 * dt;
+        const fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+        const side = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+        if (fwd) controls.moveForward(fwd * speed);
+        if (side) controls.moveRight(side * speed);
+        camera.position.x = Math.max(-9.5, Math.min(9.5, camera.position.x));
+        camera.position.z = Math.max(-4.3, Math.min(7.5, camera.position.z));
+
+        currentTarget = getHitObject();
+        const ch = $('crosshair');
+        const pr = $('hudPrompt');
+        if (currentTarget) {
+          ch.classList.add('active');
+          const ud = currentTarget.userData;
+          if (ud.kind === 'shelf') pr.textContent = `${ud.label} • [Click / E] Prendi • [I] Scheda 💡`;
+          else if (ud.kind === 'slot') {
+            const occ = state.slots[ud.slotIdx];
+            pr.textContent = occ
+              ? `${ud.label}: ${COMPONENTS[occ].short} • [R] Rimuovi • [I] Scheda 💡`
+              : state.held ? `${ud.label} (vuoto) • [Click / E] Inserisci ${COMPONENTS[state.held].short}` : `${ud.label} (vuoto) — Prendi un componente dallo scaffale`;
+          } else {
+            pr.textContent = `${ud.label} • [Click / E] Aziona`;
+          }
+          pr.classList.remove('hidden');
+        } else {
+          ch.classList.remove('active');
+          pr.classList.add('hidden');
+        }
+      }
+
+      if (state.conveyorDir !== 0) {
+        fanGroup.rotation.x += state.conveyorDir * dt * 10;
+        boxPkg.position.z += state.conveyorDir * dt * 1.4;
+        if (boxPkg.position.z > 2.0) boxPkg.position.z = -2.0;
+        if (boxPkg.position.z < -2.0) boxPkg.position.z = 2.0;
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
