@@ -159,52 +159,52 @@
        ========================================================= */
     const COMPONENTS = {
       Q1: {
-        name: 'Q1 — Sezionatore Generale', short: 'Q1', color: 0xfacc15, accent: 0xdc2626, shape: 'rotary',
+        name: 'Q1 — Sezionatore Generale', short: 'Q1', sub: '400V 3P', color: 0xfacc15, accent: 0xdc2626, shape: 'rotary',
         desc: 'Interruttore sezionatore tripolare di potenza. Isola elettricamente l\'intero quadro dalla rete 400V prima di qualsiasi manovra.',
         iec: 'Potenza: morsetti 1-2, 3-4, 5-6. Va chiuso per primo per dare tensione.'
       },
       S0: {
-        name: 'S0 — Fungo Emergenza (NC)', short: 'S0 NC', color: 0xfacc15, accent: 0xdc2626, shape: 'mushroom',
+        name: 'S0 — Fungo Emergenza (NC)', short: 'S0', sub: '11-12 NC', color: 0xfacc15, accent: 0xdc2626, shape: 'mushroom',
         desc: 'Pulsante di arresto d\'emergenza a fungo rosso su base gialla. È Normalmente Chiuso (NC) e resta bloccato quando premuto.',
         iec: 'Morsetti IEC: 11-12 (NC). Si monta in testa al circuito di comando.'
       },
       S1: {
-        name: 'S1 — Pulsante Arresto (NC)', short: 'S1 NC', color: 0x1e293b, accent: 0xef4444, shape: 'button',
+        name: 'S1 — Pulsante Arresto (NC)', short: 'S1', sub: '1-2 NC', color: 0x1e293b, accent: 0xef4444, shape: 'button',
         desc: 'Pulsante rosso di arresto normale. A riposo lascia passare corrente; premendolo apre il circuito e diseccita la bobina.',
         iec: 'Morsetti IEC: 1-2 (NC).'
       },
       S2: {
-        name: 'S2 — Pulsante Marcia (NA)', short: 'S2 NA', color: 0x1e293b, accent: 0x22c55e, shape: 'button',
+        name: 'S2 — Pulsante Marcia (NA)', short: 'S2', sub: '3-4 NA', color: 0x1e293b, accent: 0x22c55e, shape: 'button',
         desc: 'Pulsante verde di avvio. A riposo è aperto; premendolo chiude il circuito portando tensione alla bobina del teleruttore.',
         iec: 'Morsetti IEC: 3-4 (NA).'
       },
       KM1: {
-        name: 'KM1 — Teleruttore Avanti', short: 'KM1', color: 0xdbeafe, accent: 0x0284c7, shape: 'contactor',
+        name: 'KM1 — Teleruttore Avanti', short: 'KM1', sub: 'A1-A2 13-14', color: 0xdbeafe, accent: 0x0284c7, shape: 'contactor',
         desc: 'Contattore elettromagnetico principale: quando la bobina A1-A2 è alimentata chiude i contatti di potenza e l\'autoritenuta 13-14.',
         iec: 'Bobina: A1-A2 | Autoritenuta NA: 13-14.'
       },
       KM2: {
-        name: 'KM2 — Teleruttore Indietro / Rit.', short: 'KM2', color: 0xfef3c7, accent: 0xd97706, shape: 'contactor',
+        name: 'KM2 — Teleruttore Indietro / Rit.', short: 'KM2', sub: 'A1-A2 400V', color: 0xfef3c7, accent: 0xd97706, shape: 'contactor',
         desc: 'Secondo contattore di potenza usato per invertire due fasi (teleinversione) oppure per il secondo stadio in avviamento ritardato.',
         iec: 'Bobina: A1-A2 | Richiede interblocco se usato in teleinversione.'
       },
       INT: {
-        name: 'INT — Blocco Interblocco (NC)', short: 'INT NC', color: 0xe2e8f0, accent: 0xe11d48, shape: 'aux',
+        name: 'INT — Blocco Interblocco (NC)', short: 'INT', sub: '21-22 NC', color: 0xe2e8f0, accent: 0xe11d48, shape: 'aux',
         desc: 'Contatto ausiliario NC di interblocco elettrico: impedisce a KM1 e KM2 di chiudersi contemporaneamente evitando un cortocircuito tra fasi.',
         iec: 'Morsetti IEC: 21-22 (NC).'
       },
       F2: {
-        name: 'F2 — Relè Termico (95-96 NC)', short: 'F2 NC', color: 0x334155, accent: 0xf97316, shape: 'thermal',
+        name: 'F2 — Relè Termico (95-96 NC)', short: 'F2', sub: '95-96 NC', color: 0x334155, accent: 0xf97316, shape: 'thermal',
         desc: 'Protezione contro il sovraccarico prolungato del motore. Se scatta apre il contatto 95-96 fermando KM1 e richiede il riarmo manuale.',
         iec: 'Contatto NC protezione: 95-96 | Allarme NA: 97-98.'
       },
       T1: {
-        name: 'T1 — Temporizzatore (Timer)', short: 'T1', color: 0xe2e8f0, accent: 0x2563eb, shape: 'timer',
+        name: 'T1 — Temporizzatore (Timer)', short: 'T1', sub: '0-10s NA', color: 0xe2e8f0, accent: 0x2563eb, shape: 'timer',
         desc: 'Relè temporizzato con manopola di regolazione: ritarda l\'attivazione di KM2 dopo l\'avvio di KM1.',
         iec: 'Contatto temporizzato NA: 15-18 o 67-68.'
       },
       DECOY_NA: {
-        name: 'Contatto Ausiliario (NA 13-14)', short: 'AUX NA', color: 0xe2e8f0, accent: 0x10b981, shape: 'aux',
+        name: 'Contatto Ausiliario (NA 13-14)', short: 'AUX', sub: '13-14 NA', color: 0xe2e8f0, accent: 0x10b981, shape: 'aux',
         desc: 'Semplice contatto ausiliario Normalmente Aperto (esca sullo scaffale): non va usato al posto di un contatto NC di sicurezza o interblocco!',
         iec: 'Morsetti IEC: 13-14 (NA).'
       }
@@ -261,7 +261,8 @@
       conveyorDir: 0,
       elapsed: 0,
       errors: 0,
-      inspections: 0
+      inspections: 0,
+      walkBob: 0
     };
 
     let audioCtx = null;
@@ -286,13 +287,13 @@
     const sfxErr = () => { tone(180, 0.16, 'sawtooth', 0.09); tone(135, 0.22, 'sawtooth', 0.09, 0.12); };
 
     /* =========================================================
-       3. THREE.JS REALISTIC SCENE, PBR & SHADOWS
+       3. THREE.JS HIGH-DETAIL SCENE, PBR & PROCEDURAL TEXTURES
        ========================================================= */
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0d131c);
-    scene.fog = new THREE.Fog(0x0d131c, 16, 36);
+    scene.background = new THREE.Color(0x0c111a);
+    scene.fog = new THREE.Fog(0x0c111a, 18, 38);
 
-    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 60);
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 60);
     camera.position.set(0, 1.65, 5.2);
     scene.add(camera);
 
@@ -302,43 +303,60 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.12;
     $('canvasHost').appendChild(renderer.domElement);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.55;
+    scene.environmentIntensity = 0.65;
 
     const controls = new PointerLockControls(camera, renderer.domElement);
 
-    // Procedural Textures
-    function makeConcreteTexture() {
+    // High-res Procedural Textures
+    function makeConcreteTextures() {
       const c = document.createElement('canvas');
-      c.width = 512; c.height = 512;
+      c.width = 1024; c.height = 1024;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#2b3340';
-      ctx.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 6000; i++) {
-        const v = 35 + Math.floor(Math.random() * 25);
-        ctx.fillStyle = `rgb(${v},${v + 4},${v + 10})`;
-        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+      ctx.fillStyle = '#2c3542'; ctx.fillRect(0, 0, 1024, 1024);
+      for (let i = 0; i < 24000; i++) {
+        const v = 32 + Math.floor(Math.random() * 34);
+        ctx.fillStyle = `rgb(${v},${v + 5},${v + 12})`;
+        ctx.fillRect(Math.random() * 1024, Math.random() * 1024, 2 + Math.random() * 3, 2 + Math.random() * 3);
       }
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.6)';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(0, 0, 512, 512);
-      ctx.beginPath(); ctx.moveTo(256, 0); ctx.lineTo(256, 512); ctx.moveTo(0, 256); ctx.lineTo(512, 256); ctx.stroke();
+      ctx.strokeStyle = 'rgba(12, 17, 26, 0.75)';
+      ctx.lineWidth = 5;
+      for (let k = 0; k <= 1024; k += 256) {
+        ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k, 1024); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, k); ctx.lineTo(1024, k); ctx.stroke();
+      }
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(8, 8);
+      tex.repeat.set(6, 6);
       return tex;
     }
 
-    function makeHazardTexture() {
+    function makeCorrugatedWallTex() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      for (let x = 0; x < 512; x += 32) {
+        const g = ctx.createLinearGradient(x, 0, x + 32, 0);
+        g.addColorStop(0, '#27303f');
+        g.addColorStop(0.5, '#3b475c');
+        g.addColorStop(1, '#1e2633');
+        ctx.fillStyle = g; ctx.fillRect(x, 0, 32, 512);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(8, 2);
+      return tex;
+    }
+
+    function makeHazardTexture(repeatX = 6) {
       const c = document.createElement('canvas');
       c.width = 256; c.height = 64;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#eab308';
-      ctx.fillRect(0, 0, 256, 64);
+      ctx.fillStyle = '#eab308'; ctx.fillRect(0, 0, 256, 64);
       ctx.fillStyle = '#0f172a';
       for (let x = -64; x < 320; x += 48) {
         ctx.beginPath();
@@ -347,183 +365,254 @@
       }
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(6, 1);
+      tex.repeat.set(repeatX, 1);
       return tex;
+    }
+
+    function makeBeltTex() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#111827'; ctx.fillRect(0, 0, 256, 512);
+      ctx.fillStyle = '#1f2937';
+      for (let y = 0; y < 512; y += 32) ctx.fillRect(8, y, 240, 8);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 3);
+      return tex;
+    }
+
+    function makeCrateTex() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#b45309'; ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, 242, 242);
+      ctx.beginPath(); ctx.moveTo(10, 10); ctx.lineTo(246, 246); ctx.stroke();
+      ctx.fillStyle = '#fef3c7'; ctx.fillRect(42, 92, 92, 54);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px monospace';
+      ctx.fillText('TORRE-IND', 48, 114);
+      for (let x = 48; x < 126; x += 6) ctx.fillRect(x, 124, (x % 12 === 0 ? 3 : 2), 16);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeFaceplateTex(short, sub, accentHex) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 160;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 256, 160);
+      ctx.fillStyle = '#' + accentHex.toString(16).padStart(6, '0');
+      ctx.fillRect(0, 0, 256, 20);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, 250, 154);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 50px monospace';
+      ctx.textAlign = 'center'; ctx.fillText(short, 128, 86);
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 26px monospace';
+      ctx.fillText(sub, 128, 134);
+      return new THREE.CanvasTexture(c);
     }
 
     function makeLabelTex(text, bg = '#0f172a', fg = '#f8fafc', border = '#38bdf8') {
       const c = document.createElement('canvas');
-      c.width = 256; c.height = 96;
+      c.width = 320; c.height = 96;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, 256, 96);
-      ctx.strokeStyle = border; ctx.lineWidth = 6; ctx.strokeRect(3, 3, 250, 90);
-      ctx.fillStyle = fg; ctx.font = 'bold 32px monospace';
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 320, 96);
+      ctx.strokeStyle = border; ctx.lineWidth = 6; ctx.strokeRect(3, 3, 314, 90);
+      ctx.fillStyle = fg; ctx.font = 'bold 30px monospace';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(text, 128, 48);
+      ctx.fillText(text, 160, 48);
       return new THREE.CanvasTexture(c);
     }
 
     function makeSignTex(title, sub, bg = '#facc15', fg = '#0f172a') {
       const c = document.createElement('canvas');
-      c.width = 320; c.height = 180;
+      c.width = 360; c.height = 200;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, 320, 180);
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, 304, 164);
-      ctx.fillStyle = fg; ctx.font = 'bold 32px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(title, 160, 72);
-      ctx.font = 'bold 20px monospace';
-      ctx.fillText(sub, 160, 122);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 360, 200);
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 12; ctx.strokeRect(8, 8, 344, 184);
+      ctx.fillStyle = fg; ctx.font = 'bold 36px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(title, 180, 78);
+      ctx.font = 'bold 22px monospace';
+      ctx.fillText(sub, 180, 135);
       return new THREE.CanvasTexture(c);
     }
 
-    // Lighting (Shop High-Bays + Shadows)
+    // Lighting
     scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.55));
-    const mainLight = new THREE.DirectionalLight(0xfffbeb, 1.5);
-    mainLight.position.set(3, 9, 4);
+    const mainLight = new THREE.DirectionalLight(0xfffbeb, 1.6);
+    mainLight.position.set(3.5, 9.5, 4.5);
     mainLight.castShadow = true;
     mainLight.shadow.mapSize.set(2048, 2048);
-    mainLight.shadow.camera.near = 1; mainLight.shadow.camera.far = 26;
+    mainLight.shadow.camera.near = 1; mainLight.shadow.camera.far = 28;
     mainLight.shadow.camera.left = -12; mainLight.shadow.camera.right = 12;
     mainLight.shadow.camera.top = 10; mainLight.shadow.camera.bottom = -10;
-    mainLight.shadow.bias = -0.0005;
+    mainLight.shadow.bias = -0.0004;
     scene.add(mainLight);
 
-    const shelfSpot = new THREE.PointLight(0xfef08a, 1.8, 11);
-    shelfSpot.position.set(-5.2, 4.2, -1.2);
-    scene.add(shelfSpot);
+    const shelfSpot = new THREE.PointLight(0xfef08a, 2.0, 11);
+    shelfSpot.position.set(-5.2, 4.2, -1.2); scene.add(shelfSpot);
+    const cabSpot = new THREE.PointLight(0xe0f2fe, 2.2, 11);
+    cabSpot.position.set(0, 4.2, -3.5); scene.add(cabSpot);
 
-    const cabSpot = new THREE.PointLight(0xe0f2fe, 2.0, 11);
-    cabSpot.position.set(0, 4.2, -3.5);
-    scene.add(cabSpot);
-
-    // Warehouse Architecture
+    // Floor & Safety Bollards
+    const floorTex = makeConcreteTextures();
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(24, 20),
-      new THREE.MeshStandardMaterial({ map: makeConcreteTexture(), roughness: 0.72, metalness: 0.08 })
+      new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.62, metalness: 0.12 })
     );
-    floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
-    scene.add(floor);
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
-    // Hazard perimeter strips on floor
-    const hazardMat = new THREE.MeshStandardMaterial({ map: makeHazardTexture(), roughness: 0.5 });
-    const cabHazard = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.22), hazardMat);
-    cabHazard.rotation.x = -Math.PI / 2; cabHazard.position.set(0, 0.015, -4.4); cabHazard.receiveShadow = true;
-    scene.add(cabHazard);
+    const hazardMat = new THREE.MeshStandardMaterial({ map: makeHazardTexture(6), roughness: 0.5 });
+    const cabHazard = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.24), hazardMat);
+    cabHazard.rotation.x = -Math.PI / 2; cabHazard.position.set(0, 0.014, -4.3); cabHazard.receiveShadow = true; scene.add(cabHazard);
 
-    const machHazard = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 6.4), hazardMat);
-    machHazard.rotation.x = -Math.PI / 2; machHazard.position.set(3.5, 0.015, -2.0); machHazard.receiveShadow = true;
-    scene.add(machHazard);
+    const machHazard = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 6.8), hazardMat);
+    machHazard.rotation.x = -Math.PI / 2; machHazard.position.set(3.45, 0.014, -2.0); machHazard.receiveShadow = true; scene.add(machHazard);
 
-    // Walls with industrial dado
-    const upperWallMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
-    const lowerWallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+    // Steel Safety Bollards
+    const bollardMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.25 });
+    const bollardStripe = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
+    [[3.5, -5.0], [3.5, 1.0], [-2.8, -4.3], [2.8, -4.3]].forEach(([bx, bz]) => {
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.95, 16), bollardMat);
+      b.position.set(bx, 0.475, bz); b.castShadow = true;
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.083, 0.083, 0.16, 16), bollardStripe);
+      s.position.y = 0.22; b.add(s);
+      scene.add(b);
+    });
+
+    // Corrugated Industrial Walls + Trusses + Shop Lights
+    const wallTex = makeCorrugatedWallTex();
+    const upperWallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.65, metalness: 0.35 });
+    const lowerWallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
     function buildWall(w, h, x, z, rotY = 0) {
       const g = new THREE.Group();
-      const top = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.65, 0.3), upperWallMat);
-      top.position.y = h * 0.35 + (h * 0.65) / 2; top.receiveShadow = true;
-      const bot = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.35, 0.34), lowerWallMat);
-      bot.position.y = (h * 0.35) / 2; bot.receiveShadow = true;
-      g.add(top, bot);
-      g.position.set(x, 0, z); g.rotation.y = rotY;
+      const top = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.68, 0.3), upperWallMat);
+      top.position.y = h * 0.32 + (h * 0.68) / 2; top.receiveShadow = true;
+      const bot = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.32, 0.36), lowerWallMat);
+      bot.position.y = (h * 0.32) / 2; bot.receiveShadow = true;
+      g.add(top, bot); g.position.set(x, 0, z); g.rotation.y = rotY;
       scene.add(g);
     }
-    buildWall(24, 6, 0, -8.5, 0);
-    buildWall(20, 6, -11, 0, Math.PI / 2);
-    buildWall(20, 6, 11, 0, -Math.PI / 2);
+    buildWall(24, 6.2, 0, -8.5, 0);
+    buildWall(20, 6.2, -11, 0, Math.PI / 2);
+    buildWall(20, 6.2, 11, 0, -Math.PI / 2);
 
-    // Ceiling & Overhead LED Shop Fixtures
-    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(24, 20), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 }));
-    ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 6.0; scene.add(ceiling);
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(24, 20), new THREE.MeshStandardMaterial({ color: 0x0b111a, roughness: 0.9 }));
+    ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 6.2; scene.add(ceiling);
 
-    const beamMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 });
-    [-5, 0, 5].forEach(z => {
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(22, 0.25, 0.3), beamMat);
-      beam.position.set(0, 5.85, z); scene.add(beam);
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.75, roughness: 0.32 });
+    [-5.5, -1.0, 3.5].forEach(z => {
+      const topChord = new THREE.Mesh(new THREE.BoxGeometry(22, 0.16, 0.22), steelMat);
+      topChord.position.set(0, 6.0, z); scene.add(topChord);
+      const botChord = new THREE.Mesh(new THREE.BoxGeometry(22, 0.12, 0.18), steelMat);
+      botChord.position.set(0, 5.45, z); scene.add(botChord);
+      for (let x = -9; x <= 9; x += 3) {
+        const strut = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.55, 0.08), steelMat);
+        strut.position.set(x, 5.72, z); scene.add(strut);
+      }
     });
+
     [[-5.2, -1.5], [0, -4.5], [5.5, -2.0]].forEach(([x, z]) => {
-      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.1, 0.45), beamMat);
-      hood.position.set(x, 5.5, z);
-      const tube = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.05, 0.32), new THREE.MeshBasicMaterial({ color: 0xf0f9ff }));
-      tube.position.set(x, 5.43, z);
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.1, 0.48), steelMat);
+      hood.position.set(x, 5.38, z);
+      const tube = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.05, 0.34), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+      tube.position.set(x, 5.31, z);
       scene.add(hood, tube);
     });
 
-    // Safety Wall Signs
-    const signHV = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.5, 0.85),
-      new THREE.MeshBasicMaterial({ map: makeSignTex('⚡ 400V AC', 'PERICOLO FOLGORAZIONE') })
+    // Wall Signs
+    const signHV = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.9), new THREE.MeshBasicMaterial({ map: makeSignTex('⚡ 400V AC', 'PERICOLO FOLGORAZIONE') }));
+    signHV.position.set(-4.3, 3.4, -8.3); scene.add(signHV);
+    const signDPI = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.9), new THREE.MeshBasicMaterial({ map: makeSignTex('REPARTO 4.0', 'CONTROLLO QUADRI', '#0284c7', '#ffffff') }));
+    signDPI.position.set(4.3, 3.4, -8.3); scene.add(signDPI);
+
+    // Workbench Prop (Front-Left) with Blueprint
+    const benchGroup = new THREE.Group();
+    benchGroup.position.set(-6.5, 0, 3.4); benchGroup.rotation.y = Math.PI / 5;
+    scene.add(benchGroup);
+    const benchTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 1.0), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.75 }));
+    benchTop.position.y = 0.92; benchTop.castShadow = true; benchTop.receiveShadow = true; benchGroup.add(benchTop);
+    [[-1.1, -0.42], [1.1, -0.42], [-1.1, 0.42], [1.1, 0.42]].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 0.08), steelMat);
+      leg.position.set(lx, 0.45, lz); leg.castShadow = true; benchGroup.add(leg);
+    });
+    const blueprint = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.9, 0.6),
+      new THREE.MeshBasicMaterial({ map: makeLabelTex('SCHEMA CAD 24V', '#eff6ff', '#1e3a8a', '#2563eb') })
     );
-    signHV.position.set(-4.2, 3.3, -8.32); scene.add(signHV);
-    const signDPI = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.5, 0.85),
-      new THREE.MeshBasicMaterial({ map: makeSignTex('REPARTO 4.0', 'CONTROLLO QUADRI', '#0284c7', '#ffffff') })
-    );
-    signDPI.position.set(4.2, 3.3, -8.32); scene.add(signDPI);
+    blueprint.rotation.x = -Math.PI / 2; blueprint.position.set(-0.2, 0.965, 0.05); benchGroup.add(blueprint);
 
     const interactables = [];
 
-    // Detailed Procedural 3D Component Builder
+    /* =========================================================
+       HIGH-DETAIL 3D COMPONENT BUILDER
+       ========================================================= */
     function buildComponentMesh(key, scale = 1) {
       const cfg = COMPONENTS[key];
       const g = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.38, metalness: 0.12 });
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.2 });
-      const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.25 });
+      const bodyMat = new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.32, metalness: 0.14 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45, metalness: 0.25 });
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.22 });
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.25 });
 
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.22), bodyMat);
-      body.castShadow = true; body.receiveShadow = true;
-      g.add(body);
+      // Main modular housing + rear DIN clip
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.44, 0.22), bodyMat);
+      body.castShadow = true; body.receiveShadow = true; g.add(body);
+      const clip = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.06), darkMat);
+      clip.position.set(0, 0, -0.12); g.add(clip);
 
-      // Top & bottom screw terminals
-      [-0.1, 0, 0.1].forEach(tx => {
-        const sTop = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.03, 10), metalMat);
-        sTop.rotation.x = Math.PI / 2; sTop.position.set(tx, 0.17, 0.11); g.add(sTop);
-        const sBot = sTop.clone(); sBot.position.y = -0.17; g.add(sBot);
+      // Recessed terminal blocks top & bottom with brass screws
+      const termStripTop = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.06), darkMat);
+      termStripTop.position.set(0, 0.19, 0.09); g.add(termStripTop);
+      const termStripBot = termStripTop.clone(); termStripBot.position.y = -0.19; g.add(termStripBot);
+
+      [-0.11, 0, 0.11].forEach(tx => {
+        const sTop = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.03, 12), brassMat);
+        sTop.rotation.x = Math.PI / 2; sTop.position.set(tx, 0.19, 0.115); g.add(sTop);
+        const sBot = sTop.clone(); sBot.position.y = -0.19; g.add(sBot);
       });
 
       if (cfg.shape === 'mushroom') {
-        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 18), darkMat);
-        collar.rotation.x = Math.PI / 2; collar.position.set(0, 0.03, 0.12); g.add(collar);
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.06, 14), metalMat);
-        stem.rotation.x = Math.PI / 2; stem.position.set(0, 0.03, 0.15); g.add(stem);
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.25 }));
-        cap.rotation.x = Math.PI / 2; cap.position.set(0, 0.03, 0.15); cap.castShadow = true; g.add(cap);
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.04, 20), darkMat);
+        collar.rotation.x = Math.PI / 2; collar.position.set(0, 0.05, 0.12); g.add(collar);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.06, 16), metalMat);
+        stem.rotation.x = Math.PI / 2; stem.position.set(0, 0.05, 0.15); g.add(stem);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.115, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.22 }));
+        cap.rotation.x = Math.PI / 2; cap.position.set(0, 0.05, 0.15); cap.castShadow = true; g.add(cap);
       } else if (cfg.shape === 'button') {
-        const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.04, 18), metalMat);
-        bezel.rotation.x = Math.PI / 2; bezel.position.set(0, 0.03, 0.12); g.add(bezel);
-        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.05, 18), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.3 }));
-        btn.rotation.x = Math.PI / 2; btn.position.set(0, 0.03, 0.14); g.add(btn);
+        const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.035, 20), metalMat);
+        bezel.rotation.x = Math.PI / 2; bezel.position.set(0, 0.05, 0.12); g.add(bezel);
+        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.055, 20), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.28 }));
+        btn.rotation.x = Math.PI / 2; btn.position.set(0, 0.05, 0.145); g.add(btn);
       } else if (cfg.shape === 'rotary') {
-        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 20), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }));
-        ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.03, 0.12); g.add(ring);
-        const lever = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.2, 0.07), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.3 }));
-        lever.position.set(0, 0.03, 0.16); g.add(lever);
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 22), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 }));
+        ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.05, 0.12); g.add(ring);
+        const lever = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.21, 0.075), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.28 }));
+        lever.position.set(0, 0.05, 0.16); g.add(lever);
       } else if (cfg.shape === 'contactor') {
-        const flag = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.05), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.35 }));
-        flag.position.set(0, 0.04, 0.12); g.add(flag);
+        const flag = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.055), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.3 }));
+        flag.position.set(0, 0.06, 0.12); g.add(flag);
         const win = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.02), darkMat);
-        win.position.set(0, 0.04, 0.145); g.add(win);
+        win.position.set(0, 0.06, 0.145); g.add(win);
       } else if (cfg.shape === 'thermal') {
-        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 16), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.4 }));
-        dial.rotation.x = Math.PI / 2; dial.position.set(-0.07, 0.04, 0.12); g.add(dial);
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.03, 18), new THREE.MeshStandardMaterial({ color: cfg.accent, roughness: 0.35 }));
+        dial.rotation.x = Math.PI / 2; dial.position.set(-0.075, 0.06, 0.12); g.add(dial);
         const rst = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.05), new THREE.MeshStandardMaterial({ color: 0x3b82f6 }));
-        rst.position.set(0.08, 0.04, 0.125); g.add(rst);
+        rst.position.set(0.08, 0.06, 0.125); g.add(rst);
       } else if (cfg.shape === 'timer') {
-        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 20), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
-        dial.rotation.x = Math.PI / 2; dial.position.set(0, 0.04, 0.12); g.add(dial);
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 22), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 }));
+        dial.rotation.x = Math.PI / 2; dial.position.set(0, 0.06, 0.12); g.add(dial);
         const ptr = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.08, 0.02), new THREE.MeshStandardMaterial({ color: cfg.accent }));
-        ptr.position.set(0, 0.06, 0.145); g.add(ptr);
+        ptr.position.set(0, 0.08, 0.145); g.add(ptr);
       } else {
         const bar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.05), new THREE.MeshStandardMaterial({ color: cfg.accent }));
-        bar.position.set(0, 0.04, 0.12); g.add(bar);
+        bar.position.set(0, 0.06, 0.12); g.add(bar);
       }
 
       const lbl = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.32, 0.11),
-        new THREE.MeshBasicMaterial({ map: makeLabelTex(cfg.short, '#0f172a', '#f8fafc', '#475569') })
+        new THREE.PlaneGeometry(0.32, 0.14),
+        new THREE.MeshBasicMaterial({ map: makeFaceplateTex(cfg.short, cfg.sub, cfg.accent) })
       );
-      lbl.position.set(0, -0.09, 0.114);
+      lbl.position.set(0, -0.08, 0.114);
       g.add(lbl);
       g.scale.setScalar(scale);
       return g;
@@ -537,88 +626,102 @@
     shelfGroup.rotation.y = Math.PI / 3;
     scene.add(shelfGroup);
 
-    const rackMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
-    const shelfWoodMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.3, roughness: 0.6 });
-    [0.98, 1.83].forEach(y => {
-      const plank = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.07, 0.92), shelfWoodMat);
-      plank.position.y = y; plank.castShadow = true; plank.receiveShadow = true;
-      shelfGroup.add(plank);
+    const shelfWoodMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.35, roughness: 0.55 });
+    [0.98, 1.85].forEach(y => {
+      const plank = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.07, 0.94), shelfWoodMat);
+      plank.position.y = y; plank.castShadow = true; plank.receiveShadow = true; shelfGroup.add(plank);
     });
-    [-2.35, 2.35].forEach(x => {
-      [-0.42, 0.42].forEach(z => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.6, 0.07), rackMat);
-        leg.position.set(x, 1.3, z); leg.castShadow = true;
-        shelfGroup.add(leg);
+    [-2.4, 2.4].forEach(x => {
+      [-0.43, 0.43].forEach(z => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.075, 2.65, 0.075), steelMat);
+        leg.position.set(x, 1.325, z); leg.castShadow = true; shelfGroup.add(leg);
       });
     });
 
     const shelfSign = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.8, 0.55),
+      new THREE.PlaneGeometry(2.9, 0.55),
       new THREE.MeshBasicMaterial({ map: makeLabelTex('SCAFFALE RICAMBI', '#0f172a', '#fbbf24', '#fbbf24') })
     );
-    shelfSign.position.set(0, 2.68, 0.1);
-    shelfGroup.add(shelfSign);
+    shelfSign.position.set(0, 2.75, 0.1); shelfGroup.add(shelfSign);
 
     const shelfKeys = ['Q1', 'S0', 'S1', 'S2', 'KM1', 'KM2', 'INT', 'F2', 'T1', 'DECOY_NA'];
     shelfKeys.forEach((key, i) => {
       const row = i < 5 ? 0 : 1;
       const col = i % 5;
       const comp = buildComponentMesh(key, 1.0);
-      comp.position.set(-1.8 + col * 0.9, row === 0 ? 1.24 : 2.09, 0.05);
+      comp.position.set(-1.8 + col * 0.9, row === 0 ? 1.24 : 2.11, 0.06);
       comp.userData = { kind: 'shelf', compKey: key, label: COMPONENTS[key].name };
       shelfGroup.add(comp);
       interactables.push(comp);
     });
 
     /* =========================================================
-       ZONE B: REALISTIC OPEN ELECTRICAL CABINET (CENTER)
+       ZONE B: HIGH-DETAIL ELECTRICAL CABINET + 3D WIRING
        ========================================================= */
     const cabGroup = new THREE.Group();
     cabGroup.position.set(0, 0, -5.8);
     scene.add(cabGroup);
 
-    const cabSteelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.55, roughness: 0.42 });
-    const cabPlinth = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.25, 0.72), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.4 }));
+    const cabSteelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6, roughness: 0.38 });
+    const cabPlinth = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.25, 0.74), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.45 }));
     cabPlinth.position.y = 0.125; cabPlinth.castShadow = true; cabGroup.add(cabPlinth);
 
-    const cabBody = new THREE.Mesh(new THREE.BoxGeometry(4.5, 2.9, 0.65), cabSteelMat);
-    cabBody.position.y = 1.7; cabBody.castShadow = true; cabBody.receiveShadow = true; cabGroup.add(cabBody);
+    const cabBody = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.95, 0.66), cabSteelMat);
+    cabBody.position.y = 1.725; cabBody.castShadow = true; cabBody.receiveShadow = true; cabGroup.add(cabBody);
 
-    // Recessed mounting plate (piastra di fondo arancio/zincata)
-    const cabPlate = new THREE.Mesh(new THREE.BoxGeometry(4.1, 2.55, 0.06), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.6, roughness: 0.35 }));
-    cabPlate.position.set(0, 1.7, 0.31); cabPlate.receiveShadow = true; cabGroup.add(cabPlate);
+    // Zinc mounting backplate
+    const cabPlate = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.6, 0.06), new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.65, roughness: 0.32 }));
+    cabPlate.position.set(0, 1.72, 0.31); cabPlate.receiveShadow = true; cabGroup.add(cabPlate);
 
-    // Open cabinet door swung left
-    const cabDoor = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.85, 0.07), cabSteelMat);
-    cabDoor.position.set(-2.95, 1.7, 1.15); cabDoor.rotation.y = Math.PI / 3; cabDoor.castShadow = true; cabGroup.add(cabDoor);
+    // Rubber gasket rim
+    const gasket = new THREE.Mesh(new THREE.BoxGeometry(4.45, 2.8, 0.03), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 }));
+    gasket.position.set(0, 1.72, 0.325); cabGroup.add(gasket);
 
-    // Slotted grey cable ducts (canaline)
-    const ductMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 });
-    [2.45, 1.48, 0.72].forEach(y => {
-      const duct = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.12, 0.09), ductMat);
-      duct.position.set(0, y, 0.36); cabGroup.add(duct);
+    // Open door with hinges, lock & blueprint pocket
+    const cabDoor = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.9, 0.07), cabSteelMat);
+    cabDoor.position.set(-3.0, 1.72, 1.2); cabDoor.rotation.y = Math.PI / 3; cabDoor.castShadow = true; cabGroup.add(cabDoor);
+    const doorPocket = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.6, 0.04), new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.6 }));
+    doorPocket.position.set(0.2, -0.4, 0.05); cabDoor.add(doorPocket);
+
+    // Perforated Cable Ducts
+    const ductMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.55 });
+    [2.52, 1.48, 0.68].forEach(y => {
+      const duct = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.13, 0.1), ductMat);
+      duct.position.set(0, y, 0.36); duct.castShadow = true; cabGroup.add(duct);
     });
 
-    // Metallic DIN Rail
-    const dinRail = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.13, 0.05), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 }));
-    dinRail.position.set(-0.45, 1.98, 0.35); cabGroup.add(dinRail);
+    // Metallic Omega DIN Rail (Top & Bottom Terminal Rail)
+    const dinRailMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.18 });
+    const dinRail = new THREE.Mesh(new THREE.BoxGeometry(2.95, 0.14, 0.05), dinRailMat);
+    dinRail.position.set(-0.45, 2.0, 0.35); cabGroup.add(dinRail);
 
-    // Decorative 24V/400V wiring
-    const wireRed = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
-    const wireBlue = new THREE.MeshStandardMaterial({ color: 0x2563eb });
+    const botRail = new THREE.Mesh(new THREE.BoxGeometry(2.95, 0.1, 0.04), dinRailMat);
+    botRail.position.set(-0.45, 0.9, 0.35); cabGroup.add(botRail);
+    // Terminal blocks on bottom rail (Morsettiere)
+    for (let m = 0; m < 10; m++) {
+      const col = m === 9 ? 0x22c55e : m >= 7 ? 0x2563eb : 0x94a3b8;
+      const tb = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.2, 0.14), new THREE.MeshStandardMaterial({ color: col, roughness: 0.4 }));
+      tb.position.set(-1.55 + m * 0.14, 0.9, 0.38); cabGroup.add(tb);
+    }
+
+    // Real 3D Curved Wires (TubeGeometry)
+    function addWire(pts, color) {
+      const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+      const geo = new THREE.TubeGeometry(curve, 16, 0.014, 8, false);
+      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.4 }));
+      cabGroup.add(mesh);
+    }
     for (let s = 0; s < 4; s++) {
       const wx = -1.55 + s * 0.72;
-      const w1 = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.36, 8), wireRed);
-      w1.position.set(wx - 0.05, 2.25, 0.37); cabGroup.add(w1);
-      const w2 = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.38, 8), wireBlue);
-      w2.position.set(wx + 0.05, 1.68, 0.37); cabGroup.add(w2);
+      addWire([[wx - 0.06, 2.52, 0.38], [wx - 0.06, 2.34, 0.43], [wx - 0.06, 2.18, 0.39]], 0xdc2626);
+      addWire([[wx + 0.06, 1.82, 0.39], [wx + 0.06, 1.66, 0.43], [wx + 0.06, 1.48, 0.38]], 0x2563eb);
     }
 
     const cabSign = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.0, 0.52),
+      new THREE.PlaneGeometry(3.2, 0.52),
       new THREE.MeshBasicMaterial({ map: makeLabelTex('QUADRO ELETTRICO 400V', '#0f172a', '#38bdf8', '#38bdf8') })
     );
-    cabSign.position.set(0, 3.48, 0.2); cabGroup.add(cabSign);
+    cabSign.position.set(0, 3.55, 0.2); cabGroup.add(cabSign);
 
     const slotMeshes = [];
     for (let s = 0; s < 4; s++) {
@@ -626,7 +729,7 @@
         new THREE.BoxGeometry(0.46, 0.52, 0.08),
         new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.5 })
       );
-      slot.position.set(-1.55 + s * 0.72, 1.98, 0.38);
+      slot.position.set(-1.55 + s * 0.72, 2.0, 0.38);
       slot.userData = { kind: 'slot', slotIdx: s, label: `SLOT ${s + 1}` };
       cabGroup.add(slot);
       slotMeshes.push(slot);
@@ -637,100 +740,114 @@
     function makeControlButton(id, text, color, x, y) {
       const g = new THREE.Group();
       g.position.set(x, y, 0.36);
-      const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.3, 0.08), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 }));
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 18), new THREE.MeshStandardMaterial({ color, roughness: 0.3, emissive: color, emissiveIntensity: 0.15 }));
-      cap.rotation.x = Math.PI / 2; cap.position.z = 0.06;
-      const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.17), new THREE.MeshBasicMaterial({ map: makeLabelTex(text, '#0f172a', '#f8fafc', '#475569') }));
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.32, 0.08), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45 }));
+      const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.03, 20), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 }));
+      bezel.rotation.x = Math.PI / 2; bezel.position.z = 0.045;
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.055, 20), new THREE.MeshStandardMaterial({ color, roughness: 0.25, emissive: color, emissiveIntensity: 0.18 }));
+      cap.rotation.x = Math.PI / 2; cap.position.z = 0.065;
+      const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.16), new THREE.MeshBasicMaterial({ map: makeLabelTex(text, '#0f172a', '#f8fafc', '#475569') }));
       lbl.position.set(0, -0.24, 0.02);
-      g.add(base, cap, lbl);
+      g.add(base, bezel, cap, lbl);
       g.userData = { kind: 'control', ctrlId: id, label: text, lblMesh: lbl, capMesh: cap };
       cabGroup.add(g);
       interactables.push(g);
       return g;
     }
 
-    makeControlButton('VERIFY_DIN', 'VERIFICA DIN', 0x0284c7, -0.45, 1.08);
-    const q1Mesh = makeControlButton('Q1_SW', 'Q1 (OFF)', 0xeab308, 1.55, 2.18);
-    makeControlButton('S2_BTN', 'S2 MARCIA', 0x22c55e, 1.55, 1.6);
-    makeControlButton('S1_BTN', 'S1 STOP', 0xef4444, 1.55, 1.02);
-    makeControlButton('S3_BTN', 'S3 INDIETRO', 0xf59e0b, 0.95, 1.02);
-    makeControlButton('F2_RST', 'F2 RESET', 0xf97316, 0.95, 1.6);
-    const t1DialBtn = makeControlButton('T1_DIAL', 'T1: 0s', 0x38bdf8, 0.95, 2.18);
+    makeControlButton('VERIFY_DIN', 'VERIFICA DIN', 0x0284c7, 0.0, 1.12);
+    const q1Mesh = makeControlButton('Q1_SW', 'Q1 (OFF)', 0xeab308, 1.55, 2.2);
+    makeControlButton('S2_BTN', 'S2 MARCIA', 0x22c55e, 1.55, 1.62);
+    makeControlButton('S1_BTN', 'S1 STOP', 0xef4444, 1.55, 1.04);
+    makeControlButton('S3_BTN', 'S3 INDIETRO', 0xf59e0b, 0.95, 1.04);
+    makeControlButton('F2_RST', 'F2 RESET', 0xf97316, 0.95, 1.62);
+    const t1DialBtn = makeControlButton('T1_DIAL', 'T1: 0s', 0x38bdf8, 0.95, 2.2);
 
     /* =========================================================
-       ZONE C: REALISTIC CONVEYOR, FINNED MOTOR & STACK LIGHT
+       ZONE C: HIGH-DETAIL CONVEYOR, FINNED MOTOR & V-BELT
        ========================================================= */
     const machGroup = new THREE.Group();
     machGroup.position.set(5.8, 0, -2.0);
     scene.add(machGroup);
 
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
-    // Support legs
-    [-0.72, 0.72].forEach(lx => {
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.72, roughness: 0.3 });
+    [-0.74, 0.74].forEach(lx => {
       [-2.2, 0, 2.2].forEach(lz => {
         const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), frameMat);
         leg.position.set(lx, 0.45, lz); leg.castShadow = true; machGroup.add(leg);
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.05, 14), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+        foot.position.set(lx, 0.025, lz); machGroup.add(foot);
       });
     });
-    // Side rails
-    [-0.75, 0.75].forEach(rx => {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 5.2), frameMat);
+    [-0.76, 0.76].forEach(rx => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.25, 5.25), frameMat);
       rail.position.set(rx, 0.94, 0); rail.castShadow = true; machGroup.add(rail);
     });
-    // Conveyor belt + rollers
-    const belt = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 5.0), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 }));
+
+    const beltTex = makeBeltTex();
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.08, 5.0), new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.85 }));
     belt.position.y = 0.92; belt.receiveShadow = true; machGroup.add(belt);
+
     const rollers = [];
-    [-2.5, 2.5].forEach(rz => {
-      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.44, 18), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.3 }));
-      r.rotation.z = Math.PI / 2; r.position.set(0, 0.92, rz);
+    for (let rz = -2.5; rz <= 2.5; rz += 0.625) {
+      const isEnd = Math.abs(rz) === 2.5;
+      const r = new THREE.Mesh(
+        new THREE.CylinderGeometry(isEnd ? 0.11 : 0.06, isEnd ? 0.11 : 0.06, 1.44, 18),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 })
+      );
+      r.rotation.z = Math.PI / 2; r.position.set(0, isEnd ? 0.92 : 0.84, rz);
       machGroup.add(r); rollers.push(r);
-    });
-
-    // Industrial Crate / Package
-    const boxPkg = new THREE.Mesh(
-      new THREE.BoxGeometry(0.75, 0.56, 0.75),
-      new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 })
-    );
-    boxPkg.position.set(0, 1.24, 0); boxPkg.castShadow = true; machGroup.add(boxPkg);
-
-    // Finned 3-Phase Induction Motor M1
-    const motorGroup = new THREE.Group();
-    motorGroup.position.set(-1.35, 0.62, 1.6);
-    machGroup.add(motorGroup);
-    const motorMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, metalness: 0.55, roughness: 0.35 });
-    const motorBody = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.85, 22), motorMat);
-    motorBody.rotation.z = Math.PI / 2; motorBody.castShadow = true; motorGroup.add(motorBody);
-    // Cooling fins
-    for (let f = 0; f < 10; f++) {
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.84, 0.03), motorMat);
-      fin.rotation.x = (f / 10) * Math.PI; motorGroup.add(fin);
     }
-    // Terminal box on top
+
+    // Photoelectric Sensor B1 with red beam
+    const sensorBracket = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.26, 0.12), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+    sensorBracket.position.set(-0.82, 1.15, -0.8); machGroup.add(sensorBracket);
+    const laserBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.56, 8), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.55 }));
+    laserBeam.rotation.z = Math.PI / 2; laserBeam.position.set(0, 1.2, -0.8); machGroup.add(laserBeam);
+
+    // Industrial Wooden/Cardboard Crate
+    const boxPkg = new THREE.Mesh(
+      new THREE.BoxGeometry(0.76, 0.58, 0.76),
+      new THREE.MeshStandardMaterial({ map: makeCrateTex(), roughness: 0.8 })
+    );
+    boxPkg.position.set(0, 1.25, 0); boxPkg.castShadow = true; machGroup.add(boxPkg);
+
+    // Detailed Finned 3-Phase Induction Motor M1 + Nameplate + Pulley
+    const motorGroup = new THREE.Group();
+    motorGroup.position.set(-1.38, 0.62, 1.85);
+    machGroup.add(motorGroup);
+    const motorMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, metalness: 0.6, roughness: 0.32 });
+    const motorBody = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.86, 24), motorMat);
+    motorBody.rotation.z = Math.PI / 2; motorBody.castShadow = true; motorGroup.add(motorBody);
+    for (let f = 0; f < 14; f++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.84, 0.025), motorMat);
+      fin.rotation.x = (f / 14) * Math.PI; motorGroup.add(fin);
+    }
     const tBox = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.24), motorMat);
     tBox.position.set(0, 0.44, 0); motorGroup.add(tBox);
-    // Motor plinth
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.25, 0.9), frameMat);
+    const nameplate = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.12), new THREE.MeshBasicMaterial({ map: makeLabelTex('400V 4kW', '#e2e8f0', '#0f172a', '#0f172a') }));
+    nameplate.position.set(0, 0.16, 0.42); motorGroup.add(nameplate);
+
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.25, 0.92), frameMat);
     plinth.position.set(0, -0.49, 0); plinth.castShadow = true; motorGroup.add(plinth);
 
     const fanGroup = new THREE.Group();
     fanGroup.position.set(-0.46, 0, 0);
-    const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.64, 0.11), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }));
-    const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.11, 0.64), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }));
+    const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.64, 0.11), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 }));
+    const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.11, 0.64), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 }));
     fanGroup.add(blade1, blade2);
     motorGroup.add(fanGroup);
 
-    // Segmented Industrial Stack Light + Real PointLight
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.1, 14), frameMat);
-    pole.position.set(-1.1, 1.05, -2.3); pole.castShadow = true; machGroup.add(pole);
-    const lampRed = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 18), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.1, roughness: 0.2 }));
-    lampRed.position.set(-1.1, 2.6, -2.3); machGroup.add(lampRed);
-    const lampAmb = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 18), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.9, roughness: 0.2 }));
-    lampAmb.position.set(-1.1, 2.34, -2.3); machGroup.add(lampAmb);
-    const lampGrn = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 18), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.1, roughness: 0.2 }));
-    lampGrn.position.set(-1.1, 2.08, -2.3); machGroup.add(lampGrn);
-    const stackGlow = new THREE.PointLight(0xf59e0b, 1.5, 6);
-    stackGlow.position.set(-1.1, 2.4, -2.3); machGroup.add(stackGlow);
+    // Segmented Industrial Stack Light
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.1, 16), frameMat);
+    pole.position.set(-1.1, 1.05, -2.35); pole.castShadow = true; machGroup.add(pole);
+    const lampRed = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 20), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.1, roughness: 0.18 }));
+    lampRed.position.set(-1.1, 2.6, -2.35); machGroup.add(lampRed);
+    const lampAmb = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 20), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.9, roughness: 0.18 }));
+    lampAmb.position.set(-1.1, 2.34, -2.35); machGroup.add(lampAmb);
+    const lampGrn = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 20), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.1, roughness: 0.18 }));
+    lampGrn.position.set(-1.1, 2.08, -2.35); machGroup.add(lampGrn);
+    const stackGlow = new THREE.PointLight(0xf59e0b, 1.6, 6.5);
+    stackGlow.position.set(-1.1, 2.4, -2.35); machGroup.add(stackGlow);
 
     // Held Item in Camera Hand
     const handGroup = new THREE.Group();
@@ -1054,8 +1171,18 @@
         const side = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
         if (fwd) controls.moveForward(fwd * speed);
         if (side) controls.moveRight(side * speed);
+
+        // Subtle realistic head-bob when walking
+        if (fwd !== 0 || side !== 0) {
+          state.walkBob += dt * 10;
+          camera.position.y = 1.65 + Math.sin(state.walkBob) * 0.035;
+          handGroup.position.y = -0.34 + Math.cos(state.walkBob * 0.5) * 0.015;
+        } else {
+          camera.position.y += (1.65 - camera.position.y) * 0.15;
+        }
+
         camera.position.x = Math.max(-9.5, Math.min(9.5, camera.position.x));
-        camera.position.z = Math.max(-4.3, Math.min(7.5, camera.position.z));
+        camera.position.z = Math.max(-4.1, Math.min(7.5, camera.position.z));
 
         currentTarget = getHitObject();
         const ch = $('crosshair');
@@ -1080,8 +1207,9 @@
       }
 
       if (state.conveyorDir !== 0) {
-        fanGroup.rotation.x += state.conveyorDir * dt * 10;
+        fanGroup.rotation.x += state.conveyorDir * dt * 12;
         rollers.forEach(r => { r.rotation.x += state.conveyorDir * dt * 6; });
+        beltTex.offset.y -= state.conveyorDir * dt * 0.85;
         boxPkg.position.z += state.conveyorDir * dt * 1.4;
         if (boxPkg.position.z > 2.0) boxPkg.position.z = -2.0;
         if (boxPkg.position.z < -2.0) boxPkg.position.z = 2.0;
